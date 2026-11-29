@@ -912,7 +912,7 @@ function vWeekly(){
     h('button',{type:'button',class:'linkbtn',text:'+ 여러 개·루틴으로 적기',on:{click:()=>multiAdd((st.week+1)+'주차 할 일 적기',{week:st.week},(st.week+1)+'주차에')}}),tagPicker(),
     isNow?lateBox('week'):null,strip,
     dayN?h('p',{class:'hint',text:'데일리 일정·루틴 '+dayN+'개는 위 요일 칸을 누르면 그 날에서 봐요.'}):null,
-    ts.length||dayN?null:emptyBox('이 주에 정리된 할 일이 없어요. 먼슬리 할 일 아래 주차 숫자를 누르거나, 위 칸에 바로 적어 주세요.'),
+    ts.length||dayN?null:emptyBox('아직 이 주 할 일이 없어요. 먼슬리 할 일 아래 주차 숫자를 누르거나, 위 칸에 바로 적어 주세요.'),
     undone.length?[h('div',{class:'sec',text:'할 일 '+undone.length+' · 요일 칸으로 끌면 그 날로, 다른 할 일 위에 놓으면 순서 바꾸기'}),h('div',{class:'list','data-list':'w'},undone.map(row))]:null,
     done.length?[h('div',{class:'sec',text:'완료 '+done.length}),h('div',{class:'list'},done.map(row))]:null,
     fromMonth.length?[h('div',{class:'sec'},'먼슬리에서 가져오기 '+fromMonth.length,fromMonth.length>1?h('button',{class:'chip',type:'button',style:'margin-left:8px',text:'모두 이번 주로',on:{click:()=>{const L=fromMonth.slice();L.forEach(t=>t.week=st.week);save();render();toast(L.length+'개를 이번 주로 옮겼어요',()=>{L.forEach(t=>t.week=null);save();render()})}}}):null),h('div',{class:'list'},fromMonth.map(t=>h('div',{class:'row'},h('div',{class:'top'},h('span',{class:'txt',text:t.text}),h('button',{class:'chip on',type:'button',text:'이번 주로',on:{click:()=>{t.week=st.week;save();render();toast('이번 주로 옮겼어요',()=>{t.week=null;save();render()})}}})))))]:null,
@@ -1020,7 +1020,7 @@ function awaySheet(d,a){
   const daysRow=h('div',{class:'chips',style:'padding-left:0'},[1,2,3,4,5,7].map(k=>h('button',{type:'button',class:'chip',text:k===1?'하루':k+'일',on:{click:()=>{if(!isDate(fi.value))fi.value=d;const x=parse(fi.value);x.setDate(x.getDate()+k-1);ti.value=ymd(x)}}})));
   const go=()=>{const nm=(ni.value.trim()||name).slice(0,8);let f=fi.value,t=ti.value;
     if(!isDate(f)||!isDate(t)){toast('날짜를 골라 주세요');return}if(t<f)[f,t]=[t,f];
-    if((parse(t)-parse(f))/864e5>60){toast('두 달 안으로 골라 주세요');return}
+    if((parse(t)-parse(f))/864e5>60){toast('기간은 60일까지 정할 수 있어요');return}
     const u=JSON.stringify(D.aways);
     D.aways=D.aways.filter(x=>x!==a&&(x.to<f||x.from>t)); // 겹치는 기간은 새로 고른 걸로 바꿔요
     D.aways.push({id:a?a.id:uid(),name:nm,from:f,to:t});D.aways.sort((x,y)=>x.from<y.from?-1:1);
@@ -1395,7 +1395,7 @@ function applyFont(){applyTheme();const z=data().settings.font||1,r=document.doc
   const vw=Math.min(window.innerWidth||9999,(window.screen&&screen.width)||9999);r.classList.toggle('nz',vw/z<=380)}
 // 숨은 동작(길게 누르기 등)을 탭마다 처음 한 번만 알려 주기 · '알겠어요'를 누르면 다시 안 보여요
 const TIPS={monthly:'할 일을 누르면 완료, 길게 누르면 고치기·지우기예요. 길게 누른 채 달력 날짜로 끌면 그 날로 옮겨져요. 날짜를 누르면 기념일도 바로 고치고 지울 수 있어요.',
-  weekly:'할 일을 길게 누르면 고치기·지우기예요. 길게 누른 채 끌면 다른 날로 옮겨져요.',
+  weekly:'할 일을 누르면 완료, 길게 누르면 고치기·지우기예요. 길게 누른 채 끌면 다른 날로 옮겨져요.',
   daily:'할 일을 누르면 완료, 옆의 🖌를 누르면 10분 칸을 그 일로 칠해요. 칠한 칸을 누르면 고치기·지우기, 🧽로 여러 칸을 한 번에 지워요.',
   habit:'칸을 누르면 체크, 길게 누르면 메모예요. 습관 이름을 누르면 요일·알림·쉬는 기간을 정해요.'};
 let tipSeen;function tipsSeen(){if(!tipSeen){tipSeen={};try{const v=JSON.parse(localStorage.getItem(KEY+'.tips')||'{}');if(v&&typeof v==='object')for(const k in TIPS)if(v[k]===1)tipSeen[k]=1}catch(e){}}return tipSeen}
