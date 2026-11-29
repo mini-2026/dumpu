@@ -382,6 +382,29 @@ function lateBox(where){
       save();render();toast(L.length+'개를 '+label+' 옮겼어요',()=>{for(const o of old){o.t.month=o.month;o.t.week=o.week;o.t.day=o.day;if(o.src!==undefined)o.t.src=o.src}save();render()})}}}),
     h('button',{class:'chip',type:'button',style:'margin-left:6px',text:'골라서 정리',on:{click:()=>lateSheet(where)}}));
 }
+// 위클리 여러 개 옮기기: 할 일을 골라 이번 주 요일이나 다음 주로 한 번에 (되돌리기 가능)
+function moveSheet(w,L){
+  L=L.filter(t=>!t.done);if(!L.length)return;
+  const pick=new Set();const list=h('div',{class:'list'});const cnt=h('b');
+  const nx=ymd(new Date(parse(w[0]).getTime()+7*864e5+12*36e5));
+  const draw=()=>{cnt.textContent=pick.size?pick.size+'개 골랐어요 · 아래에서 옮길 날을 눌러 주세요':'옮길 할 일을 골라 주세요';
+    list.replaceChildren(...L.map(t=>h('button',{type:'button',class:'set lpick'+(pick.has(t)?' on':''),'aria-pressed':pick.has(t)?'true':'false',on:{click:()=>{pick.has(t)?pick.delete(t):pick.add(t);draw()}}},
+      h('span',{class:'lck',text:pick.has(t)?'☑':'☐'}),h('span',null,t.text,h('small',{text:t.day?md(t.day)+(t.time?' '+t.time:''):'요일 안 정함'})))))};
+  const act=(fn,msg)=>{if(!pick.size){toast('옮길 할 일을 골라 주세요');return}const sn=[...pick].map(t=>[t,JSON.stringify(t)]),rs=JSON.stringify(data().reps),n=pick.size;
+    [...pick].forEach(t=>{detach(t);fn(t)});save();close();render();
+    toast(n+'개를 '+msg+' 옮겼어요',()=>{for(const [t,j] of sn){for(const k of Object.keys(t))delete t[k];Object.assign(t,JSON.parse(j))}data().reps=JSON.parse(rs);save();render()})};
+  const close=sheet(h('h3',{text:'여러 개 옮기기'}),h('p',{class:'hint'},cnt),
+    h('div',{class:'chips',style:'padding-left:0'},
+      h('button',{type:'button',class:'chip',text:'모두 고르기',on:{click:()=>{L.forEach(t=>pick.add(t));draw()}}}),
+      h('button',{type:'button',class:'chip',text:'고른 것 풀기',on:{click:()=>{pick.clear();draw()}}})),
+    list,
+    h('div',{class:'sec',text:'어느 날로 옮길까요?'}),
+    h('div',{class:'chips',style:'padding-left:0'},w.map((d,i)=>h('button',{type:'button',class:'chip','aria-label':ro(md(d))+' 옮기기',on:{click:()=>act(t=>setDay(t,d),ro(md(d)))}},DOW[i]+' '+parse(d).getDate()))),
+    h('div',{class:'two'},
+      h('button',{class:'btn',type:'button',style:'margin:0',text:'요일 없이 두기',on:{click:()=>act(t=>{t.month=mkOf(w[0]);t.week=weekOfDay(w[0]);t.day=null;delete t.time},'요일 없이 이 주로')}}),
+      h('button',{class:'btn pri',type:'button',style:'margin:0',text:'다음 주로',on:{click:()=>act(t=>{t.month=mkOf(nx);t.week=weekOfDay(nx);t.day=null;delete t.time;delete t.src},'다음 주로')}})));
+  draw();
+}
 // 밀린 일 고르기: 고른 것만 옮기기 · 완료 · 지우기 (한 달 넘은 것 한 번에 고르기)
 function lateSheet(where){
   const L=lateList().slice().sort((a,b)=>dueEnd(a)<dueEnd(b)?-1:1);if(!L.length)return;
@@ -913,7 +936,8 @@ function vWeekly(){
     isNow?lateBox('week'):null,strip,
     dayN?h('p',{class:'hint',text:'데일리 일정·루틴 '+dayN+'개는 위 요일 칸을 누르면 그 날에서 봐요.'}):null,
     ts.length||dayN?null:emptyBox('아직 이 주 할 일이 없어요. 먼슬리 할 일 아래 주차 숫자를 누르거나, 위 칸에 바로 적어 주세요.'),
-    undone.length?[h('div',{class:'sec',text:'할 일 '+undone.length+' · 요일 칸으로 끌면 그 날로, 다른 할 일 위에 놓으면 순서 바꾸기'}),h('div',{class:'list','data-list':'w'},undone.map(row))]:null,
+    undone.length?[h('div',{class:'sec',text:'할 일 '+undone.length+' · 요일 칸으로 끌면 그 날로, 다른 할 일 위에 놓으면 순서 바꾸기'}),h('div',{class:'list','data-list':'w'},undone.map(row)),
+      undone.length>1?h('button',{type:'button',class:'linkbtn',text:'☑ 여러 개 골라서 다른 날로 옮기기',on:{click:()=>moveSheet(w,undone)}}):null]:null,
     done.length?[h('div',{class:'sec',text:'완료 '+done.length}),h('div',{class:'list'},done.map(row))]:null,
     fromMonth.length?[h('div',{class:'sec'},'먼슬리에서 가져오기 '+fromMonth.length,fromMonth.length>1?h('button',{class:'chip',type:'button',style:'margin-left:8px',text:'모두 이번 주로',on:{click:()=>{const L=fromMonth.slice();L.forEach(t=>t.week=st.week);save();render();toast(L.length+'개를 이번 주로 옮겼어요',()=>{L.forEach(t=>t.week=null);save();render()})}}}):null),h('div',{class:'list'},fromMonth.map(t=>h('div',{class:'row'},h('div',{class:'top'},h('span',{class:'txt',text:t.text}),h('button',{class:'chip on',type:'button',text:'이번 주로',on:{click:()=>{t.week=st.week;save();render();toast('이번 주로 옮겼어요',()=>{t.week=null;save();render()})}}})))))]:null,
     ts.length||dayN||w.some(x=>(data().logs||{})[x]&&Object.keys(data().logs[x]).length)?h('button',{type:'button',class:'imgbtn',style:'display:block;margin:8px 0 8px auto',text:'🖼 이번 주 이미지로 저장·공유',on:{click:()=>weekImage(w)}}):null,
