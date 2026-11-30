@@ -327,16 +327,11 @@ function addTasks(text,extra){
     if(dd){o.day=dd.day;o.month=mkOf(dd.day);o.week=weekOfDay(dd.day);dated++;if(dd.day<todayS())pastT.push(o)}
     if(o.tag==null&&lastTag.has(nk(o.text))){o.tag=lastTag.get(nk(o.text));memo++}
     data().tasks.push(o);added.push(o)}
-  // 같은 달에 같은 할 일이 이미 있으면 알려 주고 '빼기'로 방금 넣은 것만 빼기
-  const dup=added.filter((o,i)=>data().tasks.some(t=>t!==o&&(!added.includes(t)||added.indexOf(t)<i)&&t.month===o.month&&nk(t.text)===nk(o.text))); // 한 번에 같은 줄을 두 번 적어도 알려 줘요
-  if(dup.length)setTimeout(()=>{const ids=new Set(dup.map(o=>o.id)),mo=(+dup[0].month.slice(5))+'월';
-    toast(dup.length===1?mo+'에 이미 있는 할 일이에요: "'+dup[0].text.slice(0,20)+'"':dup.length+'개는 '+mo+'에 이미 있는 할 일이에요',
-      ()=>{const D=data();D.tasks=D.tasks.filter(t=>!ids.has(t.id));save();render();toast(dup.length===1?'방금 넣은 할 일을 뺐어요':'방금 넣은 '+dup.length+'개를 뺐어요')},'빼기')},0);
   // 이미 지난 날짜(예: 26일에 '25일 관리비')면 '다음 달로' 옮기기
   const nextM=x=>{const [y,m,d]=x.split('-').map(Number),ny=m===12?y+1:y,nm=String(m===12?1:m+1).padStart(2,'0');return ny+'-'+nm+'-'+String(Math.min(d,lastDayOf(ny+'-'+nm+'-01'))).padStart(2,'0')};
   if(pastT.length)setTimeout(()=>{const ids=new Set(pastT.map(o=>o.id));
     toast(pastT.length===1?'이미 지난 날짜예요 · '+md(pastT[0].day):pastT.length+'개가 이미 지난 날짜예요',
-      ()=>{let n=0;for(const t of data().tasks)if(ids.has(t.id)&&t.day){t.day=nextM(t.day);t.month=mkOf(t.day);t.week=weekOfDay(t.day);n++}save();render();toast(n===1?'다음 달 '+md([...data().tasks].find(t=>ids.has(t.id)).day)+'로 옮겼어요':n+'개를 다음 달로 옮겼어요')},'다음 달로')},dup.length?8200:0);
+      ()=>{let n=0;for(const t of data().tasks)if(ids.has(t.id)&&t.day){t.day=nextM(t.day);t.month=mkOf(t.day);t.week=weekOfDay(t.day);n++}save();render();toast(n===1?'다음 달 '+md([...data().tasks].find(t=>ids.has(t.id)).day)+'로 옮겼어요':n+'개를 다음 달로 옮겼어요')},'다음 달로')},0);
   // 덧붙일 안내는 차례로 하나씩 보여 주기
   const more=[];
   if(cut)more.push(cut===1?'200자가 넘는 줄은 200자까지만 넣었어요':cut+'줄은 200자가 넘어서 200자까지만 넣었어요');
@@ -344,7 +339,7 @@ function addTasks(text,extra){
   if(dated)more.push(dated+'개는 적은 날짜에 넣었어요 (예: 내일·금요일·25일)');
   if(memo)more.push(memo===lines.length&&memo===1?'전에 고른 "'+(Dm.settings.tags[data().tasks[data().tasks.length-1].tag]||'')+'" 카테고리로 넣었어요':memo+'개는 전에 고른 카테고리로 넣었어요');
   if(guess)more.push(guess+'시는 오후 '+guess+'시로 넣었어요. 새벽이면 "오전 '+guess+'시"로 적어 주세요');
-  more.forEach((m,i)=>setTimeout(()=>toast(m),(dup.length?8200:1700)+(pastT.length?8200:0)+i*2600));
+  more.forEach((m,i)=>setTimeout(()=>toast(m),1700+(pastT.length?8200:0)+i*2600));
   save();return lines.length;
 }
 function toggle(t){const u=snap(t);delete t.autoDone;t.done=!t.done;t.doneAt=t.done?todayS():null;save();rerender();toast(t.done?md(t.doneAt)+' 완료로 기록했어요':'완료를 취소했어요',u)}
