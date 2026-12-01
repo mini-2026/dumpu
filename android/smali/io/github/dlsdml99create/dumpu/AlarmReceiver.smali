@@ -723,7 +723,7 @@
     move-result-object v3
 
     .line 154
-    invoke-virtual {v2, v12, v10, v11, v3}, Landroid/app/AlarmManager;->setAndAllowWhileIdle(IJLandroid/app/PendingIntent;)V
+    invoke-static {v2, v12, v10, v11, v3}, Lio/github/dlsdml99create/dumpu/AlarmReceiver;->x(Landroid/app/AlarmManager;IJLandroid/app/PendingIntent;)V
 
     .line 155
     .line 156
@@ -1037,7 +1037,7 @@
     move-result-object v3
 
     .line 307
-    invoke-virtual {v2, v12, v13, v14, v3}, Landroid/app/AlarmManager;->setAndAllowWhileIdle(IJLandroid/app/PendingIntent;)V
+    invoke-static {v2, v12, v13, v14, v3}, Lio/github/dlsdml99create/dumpu/AlarmReceiver;->x(Landroid/app/AlarmManager;IJLandroid/app/PendingIntent;)V
 
     .line 308
     .line 309
@@ -1479,7 +1479,7 @@
     const/4 v5, 0x0
 
     .line 519
-    invoke-virtual {v2, v5, v7, v8, v3}, Landroid/app/AlarmManager;->setAndAllowWhileIdle(IJLandroid/app/PendingIntent;)V
+    invoke-static {v2, v5, v7, v8, v3}, Lio/github/dlsdml99create/dumpu/AlarmReceiver;->x(Landroid/app/AlarmManager;IJLandroid/app/PendingIntent;)V
 
     .line 520
     .line 521
@@ -1747,7 +1747,7 @@
     const/4 v2, 0x0
 
     .line 650
-    invoke-virtual {v1, v2, v7, v8, v0}, Landroid/app/AlarmManager;->setAndAllowWhileIdle(IJLandroid/app/PendingIntent;)V
+    invoke-static {v1, v2, v7, v8, v0}, Lio/github/dlsdml99create/dumpu/AlarmReceiver;->x(Landroid/app/AlarmManager;IJLandroid/app/PendingIntent;)V
 
     .line 651
     .line 652
@@ -3034,6 +3034,23 @@
     :cond_2a
     :goto_15
     invoke-static/range {p1 .. p1}, Lio/github/dlsdml99create/dumpu/AlarmReceiver;->c(Landroid/content/Context;)V
+
+    return-void
+.end method
+
+# 정해진 시각에 정확히 울리게(절전 중에도). 권한이 없으면 예전 방식으로
+.method public static x(Landroid/app/AlarmManager;IJLandroid/app/PendingIntent;)V
+    .locals 0
+
+    :try_start_0
+    invoke-virtual {p0, p1, p2, p3, p4}, Landroid/app/AlarmManager;->setExactAndAllowWhileIdle(IJLandroid/app/PendingIntent;)V
+    :try_end_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+
+    return-void
+
+    :catch_0
+    invoke-virtual {p0, p1, p2, p3, p4}, Landroid/app/AlarmManager;->setAndAllowWhileIdle(IJLandroid/app/PendingIntent;)V
 
     return-void
 .end method
