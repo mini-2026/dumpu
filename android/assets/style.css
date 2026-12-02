@@ -584,3 +584,4 @@ button.lab.big.tap{font-size:12px}
 .chip.wk{min-width:40px}.chip.wk::after{left:-4px;right:-4px}
 
 .soon{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 8px}.soon-t{font-size:13px;font-weight:700;color:var(--ann)}.soon-b{min-height:44px;padding:4px 10px;border-radius:18px;border:1.5px solid var(--ann);background:var(--card);color:inherit;font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.soon-b b{color:var(--ann)}
+.cal .lab.ev{font-weight:600}.cal .lab.ev.dn{opacity:.5;text-decoration:line-through}.cal .lab.ev.tc0{color:var(--t0)}.cal .lab.ev.tc1{color:var(--t1)}.cal .lab.ev.tc2{color:var(--t2)}.cal .lab.ev.tc3{color:var(--t3)}.cal .lab.ev.tc4{color:var(--t4)}.cal .lab.ev.tc5{color:var(--t5)}.cal .lab.ev.tc6{color:var(--t6)}.cal .lab.ev.tc7{color:var(--t7)}.cal .lab.more{color:var(--muted);font-weight:500}
