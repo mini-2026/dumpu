@@ -347,6 +347,8 @@ const tagName=i=>data().settings.tags[i];
 const tagIdx=()=>data().settings.tags.map((_,i)=>i);
 const colOf=i=>{const c=data().settings.tagColor;return c&&c[i]!=null?c[i]:i%8};
 const hasTag=t=>t.tag!=null&&t.tag<data().settings.tags.length;
+// 일정·약속: 시간을 정한 할 일이거나 '약속·일정' 카테고리
+const isEvent=t=>!!t.time||(hasTag(t)&&/약속|일정/.test(tagName(t.tag)));
 const COLORS=['빨강','주황','노랑','초록','파랑','보라','분홍','회색'];
 
 function taskRow(t,extra,opt){
@@ -760,16 +762,16 @@ function calGrid(){
   const grid=h('div',{class:'cal'+(st.pick?' picking':'')},DOW.map((x,i)=>h('div',{class:'dow'+(i===6?' sun':i===5?' sat':''),text:x})));
   const H=data().habits,HC=data().hchk||{};
   ws.flat().forEach(d=>{const dt=parse(d);const out=dt.getMonth()!==st.m;
-    const onDay=all.filter(t=>t.day===d).sort((x,y)=>(x.done-y.done)||byTime(x,y));
-    const doneOther=all.filter(t=>t.done&&t.doneAt===d&&t.day!==d);
-    const dots=[...onDay,...doneOther];
-    const hd=H.filter(x=>(HC[d]||[]).includes(x.id));
+    // 달력 칸에는 그날 일정·약속·기념일만 (할 일 점·습관·기분은 위클리·데일리에서)
+    const evs=all.filter(t=>t.day===d&&isEvent(t)).sort(byTime);
     const labs=labelsOf(d);const red=dowOf(d)===6||labs.some(l=>l.c==='hol');
+    const items=[...labs.map(l=>({t:l.t,c:l.c})),...evs.map(t=>({t:t.text,a:(t.time?t.time+' ':'')+t.text,c:'ev'+(t.done?' dn':'')+(hasTag(t)?' tc'+colOf(t.tag):'')}))];
+    const shown=items.length>2?items.slice(0,1):items; // 칸이 좁으니 2개까지, 3개부터는 1개 + 나머지 개수
     grid.append(h('button',{type:'button',class:(out?'out ':'')+(d===t0?'today ':'')+(d===st.sel&&!st.pick?'sel ':'')+(red?'red ':dowOf(d)===5?'blue ':''),
-      'data-d':d,'data-drop':'day:'+d,'aria-label':md(d)+(labs.length?' '+labs.map(l=>l.t).join(' '):'')+' 할 일 '+dots.filter(t=>!t.done).length+'개, 한 일 '+dots.filter(t=>t.done).length+'개'+(hd.length?', 습관 '+hd.length+'개':''),on:{click:()=>calTap(d)}},
-      h('span',{class:'dl'},h('span',{class:'d',text:String(dt.getDate())}),(data().mood||{})[d]?h('span',{class:'cm',text:data().mood[d]}):null,labs.length?h('span',{class:'lab '+labs[0].c,text:labs[0].t}):null),
-      hd.length?h('span',{class:'rt-row'},(hd.length>2?hd.slice(0,1):hd).map(x=>h('i',{class:'rt on tc'+(okTag(x.tag)?colOf(x.tag):'n')+(x.icon?' em':''),text:hbMark(x)})),hd.length>2?h('i',{class:'rt more',text:'+'+(hd.length-1)}):null):null, // 칸이 좁으니 2개까지, 3개부터는 1개 + 나머지 개수
-      dots.length?h('span',{class:'mk'},dots.slice(0,6).map(t=>h('i',{class:(t.done?'':'p ')+(hasTag(t)?'c'+colOf(t.tag):'cn')}))):null))});
+      'data-d':d,'data-drop':'day:'+d,'aria-label':md(d)+(items.length?' '+items.map(x=>x.a||x.t).join(', '):''),on:{click:()=>calTap(d)}},
+      h('span',{class:'d',text:String(dt.getDate())}),
+      shown.map(x=>h('span',{class:'lab '+x.c,text:x.t})),
+      items.length>2?h('span',{class:'lab more',text:'+'+(items.length-1)}):null))});
   return grid;
 }
 function calTap(d){
