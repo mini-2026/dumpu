@@ -1196,8 +1196,16 @@ const habitDays=hb=>hb.goal?'주 '+hb.goal+'번':!Array.isArray(hb.dows)||!hb.do
 function toggleHabit(hb,d){
   if(d>todayS()){toast('아직 오지 않은 날이에요');return}
   const D=data();D.hchk=D.hchk||{};const a=D.hchk[d]||[];
-  if(a.includes(hb.id))D.hchk[d]=a.filter(x=>x!==hb.id);else D.hchk[d]=[...a,hb.id];
-  if(!D.hchk[d].length)delete D.hchk[d];save();render();
+  const on=!a.includes(hb.id);D.hchk[d]=on?[...a,hb.id]:a.filter(x=>x!==hb.id);
+  if(!D.hchk[d].length)delete D.hchk[d];
+  // 오늘 습관을 누르면 지금 시간으로 데일리에 저절로 들어가요 (끄면 같이 빠져요)
+  const mine=D.tasks.find(t=>t.hab===hb.id&&t.day===d);let added=null;
+  if(on&&d===todayS()&&!mine){const x=new Date();
+    added={id:uid(),text:hb.name,tag:okTag(hb.tag)?hb.tag:null,rep:null,month:mkOf(d),week:weekOfDay(d),day:d,time:pad(x.getHours())+':'+pad(x.getMinutes()),done:true,doneAt:d,src:'d',hab:hb.id};
+    D.tasks.push(added)}
+  else if(!on&&mine)D.tasks.splice(D.tasks.indexOf(mine),1);
+  save();render();
+  if(added)toast(added.time+' '+hb.name.slice(0,10)+' · 데일리에 넣었어요',()=>{const T=data().tasks,i=T.findIndex(t=>t.id===added.id);if(i>=0)T.splice(i,1);save();render();toast('데일리에서 뺐어요 · 습관 체크는 그대로예요')},'빼기');
 }
 function habitStreak(hb,t0){ // 오늘까지 이어서 한 날 (쉬는 요일은 건너뜀). 주 N번이면 이어서 채운 주
   if(hb.goal){let n=0;const x=parse(t0);x.setDate(x.getDate()-dowOf(t0));
