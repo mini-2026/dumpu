@@ -1098,11 +1098,13 @@ function routineEdit(d,r){
         [null,...tagIdx()].map(i=>{const o=h('option',{value:i==null?'':String(i),text:i==null?'없음':tagName(i)});if(cur===i)o.selected=true;return o}));
       sel.addEventListener('change',()=>{const v=sel.value===''?null:+sel.value;if(v===rTag)lineTag.delete(x.text);else lineTag.set(x.text,v);dot.className='rtd'+(v==null?' none':' c'+colOf(v))});
       const dot=h('i',{class:'rtd'+(cur==null?' none':' c'+colOf(cur))});
-      return h('label',{class:'rt-line'},dot,h('span',{text:(x.time?x.time+' ':'')+x.text}),sel)}));
+      return h('label',{class:'rt-line'},dot,x.time?h('b',{class:'rt-tm',text:x.time}):null,h('span',{class:'rt-tx',text:x.text}),sel)}));
     linesBox.hidden=!L.length};
-  const linesBox=h('details',{class:'rt-each'},h('summary',{text:'줄마다 카테고리 다르게 하기'}),lines);
-  if(lineTag.size)linesBox.open=true;
-  let tmr=0;ta.addEventListener('input',()=>{clearTimeout(tmr);tmr=setTimeout(drawLines,250)});
+  // 줄마다 카테고리는 '할 일' 바로 아래에 펼쳐 둬요 (적은 줄과 고른 색을 한눈에 맞춰 보게)
+  const linesBox=h('div',{class:'rt-each'},h('div',{class:'sec',text:'줄마다 카테고리'}),lines);
+  // 적은 줄 수만큼만 칸을 키워서 아래 '줄마다 카테고리'가 바로 보이게 해요
+  const fit=()=>{ta.rows=Math.min(10,Math.max(3,ta.value.split('\n').length+1))};fit();
+  let tmr=0;ta.addEventListener('input',()=>{fit();clearTimeout(tmr);tmr=setTimeout(drawLines,250)});
   drawTags();drawLines();
   // 요일 정하기: 고른 요일엔 데일리를 열지 않아도 저절로 들어가요
   const dRow=h('div');
@@ -1118,8 +1120,8 @@ function routineEdit(d,r){
   drawD();
   const close=sheet(h('h3',{text:r?'묶음 고치기':'새 묶음 만들기'}),
     !r&&today.length?h('p',{class:'hint',style:'margin:0 2px 8px',text:md(d)+'에 시간 정한 일을 미리 넣어 뒀어요. 필요 없는 줄은 지워 주세요.'}):null,
-    h('div',{class:'sec',text:'이름'}),ni,h('div',{class:'sec',text:'할 일 (최대 30줄)'}),ta,
-    h('div',{class:'sec',text:'카테고리'}),tagRow,linesBox,
+    h('div',{class:'sec',text:'이름'}),ni,h('div',{class:'sec',text:'할 일 (최대 30줄)'}),ta,linesBox,
+    h('div',{class:'sec',text:'기본 카테고리'}),h('p',{class:'hint',style:'margin:0 2px 2px',text:'줄마다 따로 고르지 않은 일은 이 카테고리로 들어가요.'}),tagRow,
     h('div',{class:'sec',text:'저절로 넣을 요일'}),dRow,
     h('button',{class:'btn pri',type:'button',text:'저장',on:{click:()=>{
       const name=ni.value.trim().slice(0,12)||'내 묶음';
