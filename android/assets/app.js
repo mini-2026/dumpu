@@ -901,7 +901,7 @@ function vMonthly(){
     h('button',{type:'button',class:'imgbtn',style:'display:block;margin:2px 0 8px auto',text:'🖼 이번 달 돌아보기',on:{click:()=>monthImage()}}),
     isThisMonth()?lateBox('month'):null,
     box,
-    ts.length?null:emptyBox('아직 이번 달 할 일이 없어요.'),
+    ts.length?null:emptyBox('아직 이번 달 할 일이 없어요. 위 칸에 "25일 관리비"처럼 적으면 그 날에 들어가요.'),
     undone.length?h('div',{class:'list','data-list':'m'},undone.map(row)):null,
     done.length?[h('div',{class:'sec',text:'완료 '+done.length}),h('div',{class:'list'},done.map(row))]:null,
     dayItems?h('p',{class:'hint',style:'margin-top:12px',text:'📅 데일리에서 적은 하루 일정 '+dayItems+'개는 달력 날짜를 누르면 보여요.'}):null,
