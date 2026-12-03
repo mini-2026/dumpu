@@ -620,6 +620,55 @@ function monthImage(){
   g.fillStyle=C.mu;g.font='500 26px '+F;g.textAlign='right';g.fillText('덤푸',W-60,Ht-34);g.textAlign='left';
   showImage(c,(st.m+1)+'월 돌아보기',st.y+'년 '+(st.m+1)+'월 돌아보기 이미지','dumpu-'+mKey());
 }
+// 한 해 돌아보기: 달마다 끝낸 할 일 · 습관 달성률 · 기록한 시간 · 기분 (폰 안에서만 그림)
+function yearImage(){
+  const D=data(),t0=todayS(),Y=st.y,days=[];
+  for(let m=1;m<=12;m++){const n=new Date(Y,m,0).getDate();for(let i=1;i<=n;i++)days.push(Y+'-'+pad(m)+'-'+pad(i))}
+  const upto=days.filter(d=>d<=t0);
+  const keyOf=t=>(t.day||t.month||'').slice(0,7);
+  const yt=D.tasks.filter(t=>!t.rep&&keyOf(t).slice(0,4)===String(Y));
+  const per=Array(12).fill(0);yt.forEach(t=>{if(t.done)per[+keyOf(t).slice(5,7)-1]++});
+  const done=per.reduce((a,b)=>a+b,0),pmax=Math.max(1,...per);
+  const H=upto.length?D.habits.filter(x=>!x.arch||upto.some(d=>habitDone(x,d))).slice(0,8):[];
+  const St=statsFor(upto);
+  const catKeys=Object.keys(St.cats).sort((a,b)=>St.cats[b]-St.cats[a]).slice(0,5);
+  const mc={};upto.forEach(d=>{const m=(D.mood||{})[d];if(m)mc[m]=(mc[m]||0)+1});const moodK=MOODS.filter(m=>mc[m]);
+  const nDiary=upto.filter(d=>D.diary&&D.diary[d]).length;
+  if(!done&&!H.length&&!St.total&&!moodK.length&&!nDiary){toast(Y+'년 기록이 아직 없어요. 할 일을 끝내거나 습관을 체크하면 모여요');return}
+  const W=1080,F='system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+  const Ht=300+(yt.length?150+300:0)+(H.length?80+H.length*80+20:0)+(St.total?140+catKeys.length*56:0)+(moodK.length?150:0)+(nDiary?110:0)+90;
+  const c=document.createElement('canvas');c.width=W;c.height=Ht;const g=c.getContext('2d');
+  const C={bg:cssVar('--paper'),ink:cssVar('--ink'),mu:cssVar('--muted'),line:cssVar('--line'),acc:cssVar('--cobalt')};
+  const col=t=>okTag(t)?cssVar('--t'+colOf(t)):C.mu;
+  g.fillStyle=C.bg;g.fillRect(0,0,W,Ht);
+  g.fillStyle=C.acc;g.font='800 110px '+F;g.fillText(String(Y),60,150);
+  g.fillStyle=C.ink;g.font='800 46px '+F;g.fillText(Y+'년 한 해 돌아보기',60,225);
+  let y=300;
+  const secT=t=>{g.fillStyle=C.mu;g.font='700 30px '+F;g.fillText(t,60,y);y+=50};
+  const bar=(x,yy,w,pc,color)=>{g.fillStyle=C.line;g.fillRect(x,yy,w,18);g.fillStyle=color;g.fillRect(x,yy,Math.max(0,w*pc/100),18)};
+  if(yt.length){secT('끝낸 할 일');g.fillStyle=C.ink;g.font='800 40px '+F;g.fillText(done+'개 끝냈어요',60,y+30);y+=80;
+    const cw=(W-120)/12,bh=200;
+    per.forEach((n,i)=>{const x=60+i*cw,hh=Math.round(bh*n/pmax);g.fillStyle=n?C.acc:C.line;g.fillRect(x+10,y+bh-Math.max(hh,4),cw-20,Math.max(hh,4));
+      g.textAlign='center';g.fillStyle=C.mu;g.font='600 22px '+F;g.fillText((i+1)+'월',x+cw/2,y+bh+32);
+      if(n){g.fillStyle=C.ink;g.font='700 22px '+F;g.fillText(String(n),x+cw/2,y+bh-Math.max(hh,4)-10)}g.textAlign='left'});
+    y+=bh+70}
+  if(H.length){secT('습관 달성률');
+    for(const hb of H){const r=habitRate(hb,upto);
+      g.fillStyle=col(hb.tag);g.font='800 32px '+F;g.fillText(hbMark(hb)+' '+hb.name.slice(0,9),60,y+30);
+      bar(440,y+12,380,r.pc,col(hb.tag));
+      g.fillStyle=C.ink;g.font='700 30px '+F;g.textAlign='right';g.fillText(r.pc+'%',W-60,y+32);g.textAlign='left';y+=80}
+    y+=20}
+  if(St.total){secT('기록한 시간 '+hm(St.total));
+    for(const k of catKeys){const m=St.cats[k];const nm=k==='n'?'카테고리 없음':tagName(+k);const color=k==='n'?C.mu:cssVar('--t'+colOf(+k));
+      g.fillStyle=color;g.fillRect(60,y+4,20,20);g.fillStyle=C.ink;g.font='600 30px '+F;g.fillText(nm.slice(0,8),96,y+26);
+      bar(330,y+8,520,Math.round(m/St.total*100),color);g.textAlign='right';g.fillText(hm(m),W-60,y+28);g.textAlign='left';y+=56}
+    if(St.items.length){g.fillStyle=C.mu;g.font='500 26px '+F;g.fillText('많이 한 것: '+St.items.slice(0,3).map(x=>x.text.slice(0,8)+' '+hm(x.min)).join(' · '),60,y+24)}
+    y+=84}
+  if(moodK.length){secT('올해 기분');g.fillStyle=C.ink;g.font='600 40px '+F;let x=60;for(const m of moodK){const tx=m+' '+mc[m]+'일';if(x+g.measureText(tx).width>W-60)break;g.fillText(tx,x,y+36);x+=g.measureText(tx).width+40}y+=100}
+  if(nDiary){secT('한 줄 일기');g.fillStyle=C.ink;g.font='800 40px '+F;g.fillText(nDiary+'일 남겼어요',60,y+30);y+=60}
+  g.fillStyle=C.mu;g.font='500 26px '+F;g.textAlign='right';g.fillText('덤푸',W-60,Ht-34);g.textAlign='left';
+  showImage(c,Y+'년 돌아보기',Y+'년 한 해 돌아보기 이미지','dumpu-'+Y);
+}
 // ── 할 일 타이머: ▶ 누르고 하다가 ■ 누르면 그 시간이 10분 칸에 저절로 칠해져요
 const TMAX=12*3600e3; // 깜빡 켜 둔 타이머는 12시간까지만 셈
 function timerBtn(t){const on=data().timer&&data().timer.id===t.id;
@@ -898,7 +947,7 @@ function vMonthly(){
     pickT?h('div',{class:'pickbar'},h('span',null,'"',h('b',{text:pickT.text.slice(0,20)}),'" 언제 할까요? 달력에서 날짜를 눌러 주세요'),h('button',{type:'button',text:'취소',on:{click:()=>{st.pick=null;render()}}})):null,
     calGrid()),
     actualBox(weeksOf(st.y,st.m).flat().filter(x=>mkOf(x)===mKey()),'이번 달'),
-    h('button',{type:'button',class:'imgbtn',style:'display:block;margin:2px 0 8px auto',text:'🖼 이번 달 돌아보기',on:{click:()=>monthImage()}}),
+    h('div',{style:'display:flex;justify-content:flex-end;flex-wrap:wrap;margin:2px 0 8px'},h('button',{type:'button',class:'imgbtn',text:'🖼 이번 달 돌아보기',on:{click:()=>monthImage()}}),h('button',{type:'button',class:'imgbtn',text:'🖼 '+st.y+'년 돌아보기',on:{click:()=>yearImage()}})),
     isThisMonth()?lateBox('month'):null,
     box,
     ts.length?null:emptyBox('아직 이번 달 할 일이 없어요. 위 칸에 "25일 관리비"처럼 적으면 그 날에 들어가요.'),
