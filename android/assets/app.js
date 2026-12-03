@@ -289,7 +289,7 @@ function splitTime(line){
   let hh=+m[2],mm=m[3]!=null?+m[3]:m[4]==='반'?30:m[4]?+m[4]:0;
   const ap=m[1];let guess=false;
   if((ap==='오후'||ap==='저녁'||ap==='밤')&&hh<12)hh+=12;
-  else if(ap==='오전'&&hh===12)hh=0;
+  else if((ap==='오전'||ap==='밤'||ap==='저녁')&&hh===12)hh=0;
   else if(!ap&&m[3]==null&&hh>=1&&hh<=6){hh+=12;guess=true} // "3시 병원" → 오후 3시
   else if(!ap&&hh>=5&&hh<12&&/저녁|밤|야식|회식|퇴근|술|모임|약속|픽업|하원|학원/.test(m[5]))hh+=12; // "7시 저녁 약속" → 19시
   if(hh>23||mm>59)return {text:line,time:null,bad:true};
@@ -308,8 +308,8 @@ function splitDate(line,extra){
       if(m[1]&&/다음|담/.test(m[1]))day=addD(base,7+w);else if(m[1])day=addD(base,w);else{day=addD(base,w);if(day<t0)day=addD(day,7)}}
     rest=m[3]}
   else if((m=line.match(/^(\d{1,2})\s*(?:\/|월\s*|\.)\s*(\d{1,2})\s*일?\s+(.+)$/))){const mo=+m[1],dd=+m[2];
-    if(mo>=1&&mo<=12){let y=+t0.slice(0,4);const s=y+'-'+pad(mo)+'-'+pad(dd);if(isDate(s)){day=s<addD(t0,-60)&&isDate((y+1)+'-'+pad(mo)+'-'+pad(dd))?(y+1)+'-'+pad(mo)+'-'+pad(dd):s;rest=m[3]}}}
-  else if((m=line.match(/^(\d{1,2})\s*일\s+(.+)$/))){const s=st.y+'-'+pad(st.m+1)+'-'+pad(+m[1]);if(isDate(s)){day=s;rest=m[2]}}
+    if(mo>=1&&mo<=12&&dd>=1&&dd<=31){let y=+t0.slice(0,4);const s=y+'-'+pad(mo)+'-'+pad(Math.min(dd,new Date(y,mo,0).getDate()));if(isDate(s)){day=s<addD(t0,-60)&&isDate((y+1)+'-'+pad(mo)+'-'+pad(dd))?(y+1)+'-'+pad(mo)+'-'+pad(dd):s;rest=m[3]}}}
+  else if((m=line.match(/^(\d{1,2})\s*일\s+(.+)$/))){const dn=+m[1];const s=st.y+'-'+pad(st.m+1)+'-'+pad(Math.min(dn,new Date(st.y,st.m+1,0).getDate()));if(dn>=1&&dn<=31&&isDate(s)){day=s;rest=m[2]}}
   return day?{day,rest:rest.trim()}:null}
 function addTasks(text,extra){
   const raw=text.split('\n').map(s=>s.trim()).filter(Boolean),cut=raw.filter(s=>s.length>200).length,lines=raw.map(s=>s.slice(0,200));
@@ -571,7 +571,7 @@ function showImage(c,title,alt,fname){
     [h('button',{class:'btn pri',type:'button',text:'이미지 저장·공유',on:{click:()=>{c.toBlob(bl=>{if(!bl)return;const f=new File([bl],fname+'.png',{type:'image/png'});
         if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:'덤푸 '+title}).catch(()=>{});
         else{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}})}}}),
-     h('p',{text:'아이폰은 사진을 길게 눌러 "사진에 저장"해도 돼요.'})]);
+     h('p',{text:'아이폰은 이미지를 길게 눌러 "사진에 저장"해도 돼요.'})]);
 }
 // 월말 돌아보기: 습관 달성률 · 한 일 · 실제로 한 시간 · 한 줄 일기 모음
 function monthImage(){
@@ -830,7 +830,7 @@ function multiAdd(title,extra,where){
   const base=extra&&extra.day?extra.day:wk.length?(wk[6]<t0?wk[0]:wk[0]>t0?wk[0]:t0):t0;
   const picker=rulePicker(base,null,false);
   const close=sheet(h('h3',{text:title}),ta,tagPicker(),
-    h('div',{class:'sec',text:'루틴 (학원·청소처럼 되풀이하는 일)'}),picker.el,
+    h('div',{class:'sec',text:'루틴'}),picker.el,
     h('button',{class:'btn pri',type:'button',text:'추가',on:{click:()=>{
       const rule=picker.get();
       if(rule){if(rule.k==='week'&&!rule.dows.length){toast('루틴 요일을 골라 주세요');return}
@@ -850,7 +850,7 @@ function monthAddSheet(){
   const picker=rulePicker(base,null,false);
   const close=sheet(h('h3',{text:(st.m+1)+'월 할 일 적기'}),ta,
     h('div',{class:'sec',text:'카테고리'}),tagRow,
-    h('div',{class:'sec',text:'루틴 (학원·청소처럼 되풀이하는 일)'}),picker.el,h('p',{class:'hint',text:'헬스·영어공부 같은 습관은 아래 습관 탭에서 체크해요.'}),
+    h('div',{class:'sec',text:'루틴'}),picker.el,h('p',{class:'hint',text:'헬스·영어공부 같은 습관은 아래 습관 탭에서 체크해요.'}),
     h('button',{class:'btn pri',type:'button',text:'추가',on:{click:()=>{
       const rule=picker.get();if(rule&&rule.k==='week'&&!rule.dows.length){toast('루틴 요일을 골라 주세요');return}
       const lines=ta.value.split('\n').map(x=>x.trim()).filter(Boolean);
@@ -1395,7 +1395,7 @@ const MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DE
 function head(title,sub){
   return h('div',{class:'head'},h('div',{class:'num en','aria-label':(st.m+1)+'월',text:MON[st.m]}),
     h('div',{class:'t'},h('b',{text:title}),h('span',{text:st.y+'년 '+(st.m+1)+'월 · '+sub})),
-    h('div',{class:'nav'},h('button',{type:'button','aria-label':'이전 달',text:'‹',on:{click:()=>mv(-1)}}),h('button',{type:'button','aria-label':'다음 달',text:'›',on:{click:()=>mv(1)}}),searchBtn(),gearBtn()));
+    h('div',{class:'nav'},h('button',{type:'button','aria-label':st.tab==='weekly'?'지난주':'이전 달',text:'‹',on:{click:()=>st.tab==='weekly'?weekStep(-1):mv(-1)}}),h('button',{type:'button','aria-label':st.tab==='weekly'?'다음 주':'다음 달',text:'›',on:{click:()=>st.tab==='weekly'?weekStep(1):mv(1)}}),searchBtn(),gearBtn()));
 }
 function mv(k){st.m+=k;if(st.m<0){st.m=11;st.y--}if(st.m>11){st.m=0;st.y++}st.week=null;render()}
 function emptyBox(msg){return h('div',{class:'empty'},h('div',{text:msg}),!demo&&!real.tasks.length?h('button',{type:'button',text:'예시로 둘러보기',on:{click:startDemo}}):null)}
@@ -1447,6 +1447,7 @@ function render0(){
   applyFont();
   popDay=null;
   ensureRepeats(st.y,st.m);
+  {const nx=new Date(st.y,st.m+1,1);ensureRepeats(nx.getFullYear(),nx.getMonth());const t2=new Date();t2.setDate(t2.getDate()+14);ensureRepeats(t2.getFullYear(),t2.getMonth())}
   autoRoutines();
   const app=document.getElementById('app');
   const sx=window.scrollY,foc=document.activeElement&&document.activeElement.id;
@@ -1502,14 +1503,14 @@ function askLeave(box, doClose) {
   add('계속 적기', 'la-keep', function () {});
   add('저장 안 함', 'la-drop', doClose);
   add('저장', 'la-save', function () { save.click(); });
-  var never = document.createElement('button'); never.type = 'button'; never.className = 'la-never'; never.textContent = '다음부터 묻지 않고 저장';
+  var never = document.createElement('button'); never.type = 'button'; never.className = 'la-never'; never.textContent = '다음부터 묻지 않고 바로 저장';
   never.onclick = function (e) { e.stopPropagation(); try { localStorage.setItem('leave-auto-save', '1'); } catch (er) { /* 무시 */ } w.remove(); save.click(); leaveNote(box); };
   w.appendChild(never);
   box.appendChild(w);
   try { w.scrollIntoView({ block: 'end' }); row.lastChild.focus({ preventScroll: true }); } catch (e) { /* 무시 */ }
 }
 let leaveCheck=null;
-function sheet(...kids){const L=document.getElementById('layer');const t0=Date.now();let dirty=false;const dim=h('div',{class:'dim',on:{input:e=>{if(typedIn(e.target))dirty=true},click:e=>{if(e.target===dim&&Date.now()-t0>450){if(dirty){toast('입력한 내용이 있어요. 닫으려면 × 버튼을 눌러 주세요');return}close()}}}},h('div',{class:'sheet',role:'dialog'},h('button',{type:'button',class:'shx','aria-label':'닫기',text:'×',on:{click:()=>{if(!leaveCheck||!leaveCheck())close()}}}),...kids));
+function sheet(...kids){const L=document.getElementById('layer');const t0=Date.now();let dirty=false;const dim=h('div',{class:'dim',on:{input:e=>{if(typedIn(e.target))dirty=true},click:e=>{if(e.target===dim&&Date.now()-t0>450){if(dirty){toast('적은 내용이 있어요. 닫으려면 × 버튼을 눌러 주세요');return}close()}}}},h('div',{class:'sheet',role:'dialog'},h('button',{type:'button',class:'shx','aria-label':'닫기',text:'×',on:{click:()=>{if(!leaveCheck||!leaveCheck())close()}}}),...kids));
   function close(){L.replaceChildren();closeLayer=null;leaveCheck=null}L.replaceChildren(dim);closeLayer=close;leaveCheck=()=>{if(!dirty)return false;askLeave(dim.querySelector('.sheet'),close);return true};return close}
 
 // 시간 정하기 (위클리·먼슬리·데일리 공통)
@@ -1535,8 +1536,8 @@ function applyTime(t,v){
 
 function editSheet(t){
   const D=data();
-  const inp=h('input',{id:'eTxt',maxlength:'200'});inp.value=t.text;
-  const memo=h('textarea',{id:'eMemo',maxlength:'500',rows:'2',placeholder:'메모 (준비물, 주소, 전화번호 등)','aria-label':'메모'});memo.value=t.memo||'';
+  const inp=h('input',{id:'eTxt-'+t.id,maxlength:'200'});inp.value=t.text;
+  const memo=h('textarea',{id:'eMemo-'+t.id,maxlength:'500',rows:'2',placeholder:'메모 (준비물, 주소, 전화번호 등)','aria-label':'메모'});memo.value=t.memo||'';
   const di=h('input',{type:'date',id:'eDate'});di.value=t.day||'';
   const ti=h('input',{type:'time',id:'eTime'});ti.value=t.time||'';
   let tag=t.tag;
@@ -2047,7 +2048,7 @@ function importData(o){
     out.tasks.push({id:t.id,text,tag:Number.isInteger(t.tag)&&t.tag>=0&&t.tag<8?t.tag:null,rep:okId(t.rep)?t.rep:null,
       month:typeof t.month==='string'&&/^\d{4}-\d\d$/.test(t.month)?t.month:mkOf(todayS()),week:Number.isInteger(t.week)&&t.week>=0&&t.week<6?t.week:null,
       day:isDate(t.day)?t.day:null,time:isTime(t.time)?t.time:null,done:t.done===true,doneAt:t.done===true?(isDate(t.doneAt)?t.doneAt:(isDate(t.day)?t.day:todayS())):null,
-      ord:Number.isFinite(t.ord)?t.ord:undefined,src:['d','m','w'].includes(t.src)?t.src:undefined,fromRep:okId(t.fromRep)?t.fromRep:undefined,autoDone:t.autoDone===true&&t.done===true?true:undefined,memo:cleanStr(t.memo,500).trim()||undefined})}
+      ord:Number.isFinite(t.ord)?t.ord:undefined,src:['d','m','w'].includes(t.src)?t.src:undefined,fromRep:okId(t.fromRep)?t.fromRep:undefined,autoDone:t.autoDone===true&&t.done===true?true:undefined,memo:cleanStr(t.memo,500).trim()||undefined,hab:okId(t.hab)?t.hab:undefined})}
   for(const r of (Array.isArray(d.reps)?d.reps:[]).slice(0,500)){if(!r||!okId(r.id))continue;
     const text=cleanStr(r.text,200).trim();if(!text||(r.type!=='week'&&r.type!=='month'&&r.type!=='nthM'))continue;
     const dows=Array.isArray(r.dows)?[...new Set(r.dows.filter(x=>Number.isInteger(x)&&x>=0&&x<7))]:Number.isInteger(r.dow)&&r.dow>=0&&r.dow<7?[r.dow]:[]; // 옛 버전: 요일 하나(dow)
@@ -2184,7 +2185,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 /* DRAFTKEEP v1 — 적던 글 남겨 두기: 앱이 꺼져도 적던 글을 폰 안에만 남겨 두었다가, 같은 칸을 다시 열면 이어서 써요 */
 (function () {
   'use strict';
-  var KEY = '__drafts_v1', MAXAGE = 3 * 864e5, MAXLEN = 5000;
+  var KEY = '__drafts_v1:dumpu', MAXAGE = 3 * 864e5, MAXLEN = 5000;
   var SKIP = /pw|pass|비밀|계좌|acc|card|카드|bank|은행|예금주|holder|search|검색|^q$|find|otp|pin/i;
   var store = {}, pending = {}, live = {}, timer = null, tick = null, mo = null;
   function load() {
