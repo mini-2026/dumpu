@@ -652,8 +652,12 @@
     .line 120
     move-result v11
 
+    add-int/lit8 v11, v11, 0x17
+
+    rem-int/lit8 v11, v11, 0x18
+
     .line 121
-    add-int/lit8 v10, v14, 0x1
+    move v10, v14
 
     .line 122
     .line 123
@@ -661,7 +665,7 @@
 
     .line 124
     .line 125
-    add-int/lit8 v10, v3, 0x1
+    move v10, v3
 
     .line 126
     .line 127

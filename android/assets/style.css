@@ -576,7 +576,10 @@ button.lab.big.tap{font-size:12px}
 .ht-head .ht-s{white-space:normal;line-height:1.1;font-size:12px;text-align:center}
 .weeks{flex-wrap:wrap;overflow:visible}
 .ver,.ver.new{width:52px;min-height:48px;font-size:14px}
-.ver.new{color:#F5B400;background:var(--card);font-weight:800;text-shadow:0 0 1px rgba(0,0,0,.35)}
+.ver.new{color:#8A5A00;background:var(--card);font-weight:800}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ver.new{color:#F5B400}}
+:root[data-theme="dark"] .ver.new{color:#F5B400}
+.chip::after{content:"";position:absolute;left:0;right:0;top:50%;height:48px;transform:translateY(-50%)}
 .upbar{display:block;height:8px;margin-top:8px;border-radius:999px;background:var(--line);overflow:hidden}.upbar i{display:block;height:100%;border-radius:inherit;background:var(--cobalt);transition:width .2s}.sheet .btn:disabled{opacity:.6}
 
 /* v2.33 작은 글자 키우기·주차 버튼 누르는 곳 넓히기 */
