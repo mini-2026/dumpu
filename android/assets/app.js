@@ -994,9 +994,11 @@ function vWeekly(){
 function weekHabits(w,isNow){
   const t0=todayS();if(w[0]>t0)return null;
   const H=activeHabits().filter(hb=>!hb.since||hb.since<=w[6]);if(!H.length)return null;
+  // 이 주 내내 쉬는 습관(0/0)은 빼고 보여 주기
+  const R=H.map(hb=>({hb,c:w.filter(d=>d<=t0&&habitDone(hb,d)).length,of:hb.goal?hb.goal:w.filter(d=>habitOn(hb,d)&&(!hb.since||d>=hb.since)).length})).filter(x=>x.of||x.c);
+  if(!R.length)return null;
   return h('div',{class:'hbar'},h('span',{class:'lb',text:isNow?'이번 주 습관':'이 주 습관'}),
-    H.map(hb=>{const c=w.filter(d=>d<=t0&&habitDone(hb,d)).length;
-      const of=hb.goal?hb.goal:w.filter(d=>habitOn(hb,d)&&(!hb.since||d>=hb.since)).length;
+    R.map(({hb,c,of})=>{
       const ok=of>0&&c>=of;
       return h('button',{type:'button',class:'chip'+(ok?' on':''),'aria-label':hb.name+' '+of+'번 중 '+c+'번 했어요 · 습관 탭으로',on:{click:()=>{st.tab='habit';window.scrollTo(0,0);render()}}},(ok?'✓ ':'')+hb.name+' '+c+'/'+of)}));
 }
