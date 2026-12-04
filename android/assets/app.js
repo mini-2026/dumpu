@@ -566,8 +566,8 @@ function showImage(c,title,alt,fname){
   const url=c.toDataURL('image/png');
   sheet(h('h3',{text:title}),h('img',{src:url,alt,class:'shot'}),
     B&&B.saveImage?[
-      h('button',{class:'btn pri',type:'button',text:'사진첩에 저장',on:{click:()=>{const r=B.saveImage(url.split(',')[1],false);toast(r==='ok'?'사진첩(Pictures/덤푸)에 저장했어요':r==='old'?'이 폰(안드로이드 9 이하)에서는 저장이 안 돼요':'저장하지 못했어요')}}}),
-      h('button',{class:'btn',type:'button',text:'공유하기 (카톡·인스타 등)',on:{click:()=>{const r=B.saveImage(url.split(',')[1],true);if(r!=='ok')toast(r==='old'?'이 폰에서는 공유가 안 돼요':'공유하지 못했어요')}}})]:
+      h('button',{class:'btn pri',type:'button',text:'사진첩에 저장',on:{click:()=>{const r=B.saveImage(url.split(',')[1],false);toast(r==='ok'?'사진첩(Pictures/덤푸)에 저장했어요':r==='old'?'이 폰(안드로이드 9 이하)에서는 저장이 안 돼요. "공유하기"로 보내 주세요':'저장하지 못했어요')}}}),
+      h('button',{class:'btn',type:'button',text:'공유하기 (카톡·인스타 등)',on:{click:()=>{const r=B.saveImage(url.split(',')[1],true);if(r!=='ok')toast(r==='old'?'이 폰에서는 공유가 안 돼요. "사진첩에 저장"을 눌러 주세요':'공유하지 못했어요')}}})]:
     [h('button',{class:'btn pri',type:'button',text:'이미지 저장·공유',on:{click:()=>{c.toBlob(bl=>{if(!bl)return;const f=new File([bl],fname+'.png',{type:'image/png'});
         if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:'덤푸 '+title}).catch(()=>{});
         else{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}})}}}),
@@ -899,7 +899,7 @@ function monthAddSheet(){
   const picker=rulePicker(base,null,false);
   const close=sheet(h('h3',{text:(st.m+1)+'월 할 일 적기'}),ta,
     h('div',{class:'sec',text:'카테고리'}),tagRow,
-    h('div',{class:'sec',text:'루틴'}),picker.el,h('p',{class:'hint',text:'헬스·영어공부 같은 습관은 아래 습관 탭에서 체크해요.'}),
+    h('div',{class:'sec',text:'루틴'}),picker.el,h('p',{class:'hint',text:'헬스·영어 공부 같은 습관은 아래 습관 탭에서 체크해요.'}),
     h('button',{class:'btn pri',type:'button',text:'추가',on:{click:()=>{
       const rule=picker.get();if(rule&&rule.k==='week'&&!rule.dows.length){toast('루틴 요일을 골라 주세요');return}
       const lines=ta.value.split('\n').map(x=>x.trim()).filter(Boolean);
@@ -1296,7 +1296,7 @@ function vHabit(){
   const days=[];for(let i=p0;i<=p1;i++)days.push(mKey()+'-'+pad(i));
   const monthDays=[];for(let i=1;i<=last;i++)monthDays.push(mKey()+'-'+pad(i));
   const upto=monthDays.filter(x=>x<=t0);
-  const inp=h('input',{id:'hAdd',placeholder:'예: 헬스장, 영어공부, 물 2L',maxlength:'20',on:{keydown:e=>{if(e.key==='Enter'&&!e.isComposing)go()}}});
+  const inp=h('input',{id:'hAdd',placeholder:'예: 헬스장, 영어 공부, 물 2L',maxlength:'20',on:{keydown:e=>{if(e.key==='Enter'&&!e.isComposing)go()}}});
   function go(){const v=inp.value.trim().slice(0,20);if(!v){toast('습관 이름을 적어 주세요');return}
     if(D.habits.some(x=>!x.arch&&x.name.trim().toLowerCase()===v.toLowerCase())){toast('"'+v+'" 습관이 이미 있어요');return}
     const hb={id:uid(),name:v,tag:st.addTag,dows:null,since:todayS()};D.habits.push(hb);inp.value='';save();render();toast(v+' 습관을 넣었어요 · 이름을 누르면 요일·목표를 정할 수 있어요')}
@@ -1459,7 +1459,7 @@ function startDemo(){
   demo=blank();
   demo.tasks=[mk('병원 예약하기',{week:wi,day:t,time:'15:00',tag:1}),mk('팀 회의',{week:wi,day:t,time:'10:00',tag:0}),mk('보고서 초안',{week:wi,day:w[3],tag:0}),mk('택배 반품',{week:wi,done:true,doneAt:ys,tag:1}),
     mk('엄마 생신 선물',{week:Math.min(wi+1,ws.length-1),tag:2}),mk('자동차 보험 갱신',{}),mk('친구 결혼식 답장',{month:mkOf(lws),week:weekOfDay(lws),day:lws,tag:2})];
-  demo.habits=[{id:'h1',name:'[예시] 헬스장',tag:1},{id:'h2',name:'[예시] 영어공부',tag:0}];demo.hchk={};demo.hchk[ys]=['h1','h2'];demo.hchk[t]=['h1'];
+  demo.habits=[{id:'h1',name:'[예시] 헬스장',tag:1},{id:'h2',name:'[예시] 영어 공부',tag:0}];demo.hchk={};demo.hchk[ys]=['h1','h2'];demo.hchk[t]=['h1'];
   const a=parse(t);a.setDate(a.getDate()+3);
   demo.annivs=[{id:'a1',name:'[예시] 아빠 생일',date:ymd(a),yearly:true}];
   st.y=now.getFullYear();st.m=now.getMonth();st.sel=t;ensureRepeats(st.y,st.m);
@@ -2050,7 +2050,7 @@ function pwCheck(v){
   return true}
 function backupPlain(){return JSON.stringify({app:'dumpu',v:1,at:new Date().toISOString(),data:real})}
 function backupCode(plain,v){if(!v)return Promise.resolve(plain);if(!pwCheck(v))return Promise.reject('short');
-  return LOCK.seal(plain,v).then(o=>'DUMPU2L:'+JSON.stringify(o),()=>{toast('이 폰에서는 잠글 수 없어요');throw 'lock'})}
+  return LOCK.seal(plain,v).then(o=>'DUMPU2L:'+JSON.stringify(o),()=>{toast('이 폰에서는 잠글 수 없어요. 비밀번호 칸을 비우면 잠그지 않고 저장돼요');throw 'lock'})}
 // 백업 파일 저장 (앱은 저장 위치 고르기, 웹은 다운로드)
 function backupFile(c,locked,onDone){
   const fname='dumpu-backup-'+todayS()+'.json';
@@ -2168,7 +2168,7 @@ function importSheet(pre){
       const bad=()=>toast('덤푸 백업이 아니에요. 덤푸에서 저장한 백업 파일을 골라 주세요');
       if(txt.startsWith('DUMPU2L:')){if(!pw.value){toast('비밀번호가 걸린 백업이에요. 비밀번호를 넣고 "불러오기"를 눌러 주세요');pw.focus();return}
         let o;try{o=JSON.parse(txt.slice(8))}catch(e){bad();return}
-        LOCK.open(o,pw.value).then(t=>{let out;try{out=importData(JSON.parse(t))}catch(e){bad();return}confirmImp(out)},()=>toast('비밀번호가 맞지 않아요'));return}
+        LOCK.open(o,pw.value).then(t=>{let out;try{out=importData(JSON.parse(t))}catch(e){bad();return}confirmImp(out)},()=>toast('비밀번호가 맞지 않아요. 백업할 때 넣은 비밀번호를 다시 넣어 주세요'));return}
       let out;try{out=importData(JSON.parse(txt))}catch(e){bad();return}
       confirmImp(out)};
   const got=t=>{if(t==null){return}ta.value=t;go()};
