@@ -979,7 +979,7 @@ function vWeekly(){
     h('div',{class:'weeks'},ws.map((_,i)=>h('button',{class:'chip'+(i===st.week?' on':''),type:'button',text:(i+1)+'주차',on:{click:()=>{st.week=i;render()}}}))),
     h('div',{class:'add'},inp,h('button',{class:'go',type:'button',text:'추가',on:{click:go}})),
     h('button',{type:'button',class:'linkbtn',text:'+ 여러 개·루틴으로 적기',on:{click:()=>multiAdd((st.week+1)+'주차 할 일 적기',{week:st.week},(st.week+1)+'주차에')}}),tagPicker(),
-    isNow?lateBox('week'):null,strip,
+    isNow?lateBox('week'):null,strip,weekHabits(w,isNow),
     dayN?h('p',{class:'hint',text:'데일리 일정·루틴 '+dayN+'개는 위 요일 칸을 누르면 그 날에서 봐요.'}):null,
     ts.length||dayN?null:emptyBox('아직 이 주 할 일이 없어요. 먼슬리 할 일 아래 주차 숫자를 누르거나, 위 칸에 바로 적어 주세요.'),
     undone.length?[h('div',{class:'sec',text:'할 일 '+undone.length+' · 요일 칸으로 끌면 그 날로, 다른 할 일 위에 놓으면 순서 바꾸기'}),h('div',{class:'list','data-list':'w'},undone.map(row)),
@@ -988,6 +988,17 @@ function vWeekly(){
     fromMonth.length?[h('div',{class:'sec'},'먼슬리에서 가져오기 '+fromMonth.length,fromMonth.length>1?h('button',{class:'chip',type:'button',style:'margin-left:8px',text:'모두 이번 주로',on:{click:()=>{const L=fromMonth.slice();L.forEach(t=>t.week=st.week);save();render();toast(L.length+'개를 이번 주로 옮겼어요',()=>{L.forEach(t=>t.week=null);save();render()})}}}):null),h('div',{class:'list'},fromMonth.map(t=>h('div',{class:'row'},h('div',{class:'top'},h('span',{class:'txt',text:t.text}),h('button',{class:'chip on',type:'button',text:'이번 주로',on:{click:()=>{t.week=st.week;save();render();toast('이번 주로 옮겼어요',()=>{t.week=null;save();render()})}}})))))]:null,
     ts.length||dayN||w.some(x=>(data().logs||{})[x]&&Object.keys(data().logs[x]).length)?h('button',{type:'button',class:'imgbtn',style:'display:block;margin:8px 0 8px auto',text:'🖼 이번 주 이미지로 저장·공유',on:{click:()=>weekImage(w)}}):null,
     actualBox(w,'이번 주'),weekGrid(w)];
+}
+
+// 위클리 위 '이번 주 습관': 습관마다 이 주에 몇 번 했는지 (누르면 습관 탭으로)
+function weekHabits(w,isNow){
+  const t0=todayS();if(w[0]>t0)return null;
+  const H=activeHabits().filter(hb=>!hb.since||hb.since<=w[6]);if(!H.length)return null;
+  return h('div',{class:'hbar'},h('span',{class:'lb',text:isNow?'이번 주 습관':'이 주 습관'}),
+    H.map(hb=>{const c=w.filter(d=>d<=t0&&habitDone(hb,d)).length;
+      const of=hb.goal?hb.goal:w.filter(d=>habitOn(hb,d)&&(!hb.since||d>=hb.since)).length;
+      const ok=of>0&&c>=of;
+      return h('button',{type:'button',class:'chip'+(ok?' on':''),'aria-label':hb.name+' '+of+'번 중 '+c+'번 했어요 · 습관 탭으로',on:{click:()=>{st.tab='habit';window.scrollTo(0,0);render()}}},(ok?'✓ ':'')+hb.name+' '+c+'/'+of)}));
 }
 
 // ── 데일리 (시간 안 정한 일 + 타임라인)
