@@ -284,12 +284,13 @@ const GEAR='M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6 M19 12l2-1-1-3-2 .3-1.3-1.3.3-2-3-
 
 // "3시 병원", "오후 2시반 회의", "15:00 운동" → 시간과 할 일로 나눔
 function splitTime(line){
-  const m=line.match(/^(오전|오후|아침|저녁|밤)?\s*(\d{1,2})(?:\s*:\s*(\d{2})|\s*시(?:\s*(반|\d{1,2})\s*분?)?)\s+(.+)$/);
+  const m=line.match(/^(오전|오후|아침|저녁|밤|새벽|낮|점심)?\s*(\d{1,2})(?:\s*:\s*(\d{2})|\s*시(?:\s*(반|\d{1,2})\s*분?)?)\s+(.+)$/);
   if(!m)return {text:line,time:null};
   let hh=+m[2],mm=m[3]!=null?+m[3]:m[4]==='반'?30:m[4]?+m[4]:0;
   const ap=m[1];let guess=false;
   if((ap==='오후'||ap==='저녁'||ap==='밤')&&hh<12)hh+=12;
-  else if((ap==='오전'||ap==='밤'||ap==='저녁')&&hh===12)hh=0;
+  else if((ap==='오전'||ap==='밤'||ap==='저녁'||ap==='새벽')&&hh===12)hh=0;
+  else if((ap==='낮'||ap==='점심')&&hh>=1&&hh<=6)hh+=12; // "점심 1시" → 13시, "새벽 3시" → 3시
   else if(!ap&&m[3]==null&&hh>=1&&hh<=6){hh+=12;guess=true} // "3시 병원" → 오후 3시
   else if(!ap&&hh>=5&&hh<12&&/저녁|밤|야식|회식|퇴근|술|모임|약속|픽업|하원|학원/.test(m[5]))hh+=12; // "7시 저녁 약속" → 19시
   if(hh>23||mm>59)return {text:line,time:null,bad:true};
