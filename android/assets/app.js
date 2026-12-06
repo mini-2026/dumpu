@@ -1261,7 +1261,7 @@ const activeHabits=()=>data().habits.filter(x=>!x.arch);
 const hNote=(hb,d)=>((data().hnote||{})[d]||{})[hb.id]||'';
 const habitDays=hb=>hb.goal?'주 '+hb.goal+'번':!Array.isArray(hb.dows)||!hb.dows.length||hb.dows.length===7?'매일':hb.dows.length===5&&[...hb.dows].sort().join()==='0,1,2,3,4'?'평일':[...hb.dows].sort().map(i=>DOW[i]).join('·');
 function toggleHabit(hb,d){
-  if(d>todayS()){toast('아직 오지 않은 날이에요');return}
+  if(d>todayS()){toast('아직 오지 않은 날이에요. 습관은 오늘까지 체크할 수 있어요');return}
   const D=data();D.hchk=D.hchk||{};const a=D.hchk[d]||[];
   const on=!a.includes(hb.id);D.hchk[d]=on?[...a,hb.id]:a.filter(x=>x!==hb.id);
   if(!D.hchk[d].length)delete D.hchk[d];
@@ -1507,7 +1507,7 @@ function safeScreen(){
   app.replaceChildren(h('div',{class:'empty',style:'margin-top:40px'},
     h('b',{text:'화면을 여는 중에 문제가 생겼어요'}),
     h('p',{text:'적어 둔 기록은 그대로 있어요. 먼저 백업 파일로 저장해 두고 앱을 다시 열어 주세요.'}),
-    h('button',{type:'button',class:'btn',text:'백업 파일로 저장',on:{click:()=>{try{exportSheet()}catch(e){toast('백업을 열지 못했어요')}}}}),
+    h('button',{type:'button',class:'btn',text:'백업 파일로 저장',on:{click:()=>{try{exportSheet()}catch(e){toast('백업 화면을 열지 못했어요. 다시 눌러 주세요')}}}}),
     h('button',{type:'button',class:'btn',text:'다시 열어 보기',on:{click:()=>location.reload()}})));
 }
 function render0(){
@@ -2093,7 +2093,7 @@ function exportSheet(pre){
   let close;
   const saveFile=()=>code().then(c=>backupFile(c,c!==plain,()=>{if(close)close()}),()=>{});
   const copy=()=>code().then(c=>{
-    const fb=()=>{const ta=h('textarea',{readonly:'readonly',class:'code',rows:'4'});ta.value=c;close&&document.querySelector('.sheet').append(ta);ta.focus();ta.select();toast('글이 선택됐어요. 길게 눌러 복사해 주세요')};
+    const fb=()=>{const ta=h('textarea',{readonly:'readonly',class:'code',rows:'4'});ta.value=c;close&&document.querySelector('.sheet').append(ta);ta.focus();ta.select();toast('글을 모두 골라 뒀어요. 길게 눌러 복사해 주세요')};
     try{navigator.clipboard.writeText(c).then(()=>toast(c===plain?'복사했어요 (잠그지 않은 글이에요)':'잠근 백업을 복사했어요'),fb)}catch(e){fb()}},()=>{});
   close=sheet(h('h3',{text:'백업 파일로 저장'}),
     h('p',{text:'들어 있는 기록: '+cntTxt(real)+'. 폰을 바꿀 때 이 파일을 새 폰으로 옮긴 뒤 "백업 불러오기"로 넣으면 그대로 옮겨져요.'}),
