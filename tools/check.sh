@@ -15,7 +15,7 @@ chk "allowBackup" sh -c "grep -q 'allowBackup=\"false\"' $M || echo 'allowBackup
 chk "exported 화면" sh -c "grep -o '<[a-z]* [^>]*exported=\"true\"[^>]*' $M | grep -v MainActivity"
 chk "권한" sh -c "grep -o 'android.permission.[A-Z_]*' $M | sort -u | grep -vE 'INTERNET|POST_NOTIFICATIONS|SCHEDULE_EXACT_ALARM|USE_EXACT_ALARM|RECEIVE_BOOT_COMPLETED|VIBRATE|WAKE_LOCK|REQUEST_INSTALL_PACKAGES'"
 chk "provider 잠금" sh -c "grep -o '<provider [^>]*' $M | grep -v 'exported=\"false\"'"
-chk "앱 안 업데이트 주소 제한" sh -c "grep -q 'release-assets.githubusercontent.com' android/smali/upd/U.smali && grep -q 'setInstanceFollowRedirects' android/smali/upd/U.smali || echo 'upd/U.smali 주소·리디렉트 제한 확인 필요'"
+chk "앱 안 바로 설치 없음" sh -c "grep -l 'REQUEST_INSTALL_PACKAGES\|package-archive\|PackageInstaller' $M android/smali/upd/*.smali 2>/dev/null"
 chk "apktool 해시 검증" sh -c "grep -q 'sha256sum -c' .github/workflows/build.yml || echo 'build.yml 해시 비교 없음'"
 chk "버전 표시" python3 tools/syncver.py --check
 echo "✅ 서명 키: GitHub Secret(SIGNING_KEY_B64)에서 읽고, 예전 키와 같은지 빌드 때 확인"
