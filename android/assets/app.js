@@ -1372,7 +1372,7 @@ function memoSheet(hb,d){
   const go=()=>{const v=ti.value.trim().slice(0,40);D.hnote=D.hnote||{};
     if(v){(D.hnote[d]=D.hnote[d]||{})[hb.id]=v;if(!habitDone(hb,d)){D.hchk[d]=[...(D.hchk[d]||[]),hb.id]}}
     else if(D.hnote[d]){delete D.hnote[d][hb.id];if(!Object.keys(D.hnote[d]).length)delete D.hnote[d]}
-    save();close();render();toast(v?md(d)+' '+hb.name+' 메모 남겼어요':'메모를 지웠어요')};
+    save();close();render();toast(v?md(d)+' '+hb.name+' 메모를 남겼어요':'메모를 지웠어요')};
   ti.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)go()});
   const close=sheet(h('h3',{text:md(d)+' '+(hb.icon?hb.icon+' ':'')+hb.name}),h('p',{text:habitDone(hb,d)?'했어요 ✓':'메모를 적으면 했다고 체크돼요'}),ti,
     h('button',{class:'btn pri',type:'button',text:'저장',on:{click:go}}),
