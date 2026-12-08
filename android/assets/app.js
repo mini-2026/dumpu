@@ -915,7 +915,7 @@ function monthAddSheet(){
 }
 // 말풍선의 '+ 할 일': 그 날짜에 바로 적기
 function quickAdd(d){
-  const ci=h('input',{id:'qAdd',placeholder:'예: 3시 병원 (줄바꿈 없이 한 개)',maxlength:'200',on:{keydown:e=>{if(e.key==='Enter'&&!e.isComposing)go()}}});
+  const ci=h('input',{id:'qAdd',placeholder:'예: 3시 병원',maxlength:'200',on:{keydown:e=>{if(e.key==='Enter'&&!e.isComposing)go()}}});
   function go(){const n=addTasks(ci.value,{month:mkOf(d),week:weekOfDay(d),day:d,src:'d'});if(n){close();render();showPop(d);toast(md(d)+'에 추가했어요')}}
   const close=sheet(h('h3',{text:md(d)+'에 추가'}),ci,h('button',{class:'btn pri',type:'button',text:'추가',on:{click:go}}));
   setTimeout(()=>ci.focus(),50);
@@ -2197,7 +2197,7 @@ function importSheet(pre){
     h('button',{class:'btn',type:'button',text:'불러오기',on:{click:go}}));
   function confirmImp(out){
       const c2=sheet(h('h3',{text:'정말 바꿀까요?'}),h('p',{text:'백업 내용('+cntTxt(out)+')으로 바뀌어요. 지금 이 폰의 기록('+cntTxt(real)+')은 지워져요. 바꾸기 전에 지금 기록을 백업 파일로 저장해 두면 안전해요.'}),
-        h('button',{class:'btn del',type:'button',text:'바꾸기',on:{click:()=>{const prev=real;demo=null;real=out;save();c2();render();toast('불러왔어요',()=>{real=prev;save();render();toast('원래 기록으로 돌아왔어요')})}}}),
+        h('button',{class:'btn del',type:'button',text:'바꾸기',on:{click:()=>{const prev=real;demo=null;real=out;save();c2();render();toast('백업을 불러왔어요',()=>{real=prev;save();render();toast('원래 기록으로 돌아왔어요')})}}}),
         h('button',{class:'btn',type:'button',text:'취소',on:{click:()=>c2()}}))}
 }
 
