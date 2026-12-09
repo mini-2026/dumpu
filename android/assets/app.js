@@ -286,7 +286,7 @@ const GEAR='M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6 M19 12l2-1-1-3-2 .3-1.3-1.3.3-2-3-
 function splitTime(line){
   const nm=line.match(/^(정오|자정)\s+(.+)$/);if(nm)return {text:nm[2].trim(),time:nm[1]==='정오'?'12:00':'00:00',guess:0}; // "정오 점심" → 12시
   const NH={'한':1,'두':2,'세':3,'네':4,'다섯':5,'여섯':6,'일곱':7,'여덟':8,'아홉':9,'열':10,'열한':11,'열두':12};
-  const m=line.replace(/^((?:오전|오후|아침|저녁|밤|새벽|낮|점심)\s*)?(열한|열두|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s*시(?=\s|반)/,(a,b,w)=>(b||'')+NH[w]+'시').match(/^(오전|오후|아침|저녁|밤|새벽|낮|점심)?\s*(\d{1,2})(?:\s*:\s*(\d{2})|\s*시(?:\s*(반|\d{1,2})\s*분?)?)\s+(.+)$/);
+  const m=line.replace(/^((?:오전|오후|아침|저녁|밤|새벽|낮|점심)\s*)?(열한|열두|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s*시(?=\s|반|에)/,(a,b,w)=>(b||'')+NH[w]+'시').match(/^(오전|오후|아침|저녁|밤|새벽|낮|점심)?\s*(\d{1,2})(?:\s*:\s*(\d{2})|\s*시(?:\s*(반|\d{1,2})\s*분?)?)에?\s+(.+)$/);
   if(!m)return {text:line,time:null};
   let hh=+m[2],mm=m[3]!=null?+m[3]:m[4]==='반'?30:m[4]?+m[4]:0;
   const ap=m[1];let guess=false;
@@ -304,15 +304,15 @@ function splitDate(line,extra){
   const t0=todayS();let m,day=null,rest=line;
   const addD=(s,n)=>{const x=parse(s);x.setDate(x.getDate()+n);return ymd(x)};
   if((m=line.match(/^(오늘|내일|모레)\s+(.+)$/))){day=addD(t0,{오늘:0,내일:1,모레:2}[m[1]]);rest=m[2]}
-  else if((m=line.match(/^(다음\s*주|담주|이번\s*주)?\s*([월화수목금토일])(?:요일|욜)\s+(.+)$/))){
+  else if((m=line.match(/^(다음\s*주|담주|이번\s*주)?\s*([월화수목금토일])(?:요일|욜)에?\s+(.+)$/))){
     const w=WDN[m[2]];let base;
     if(!m[1]&&extra&&Number.isInteger(extra.week)){const W=weeksOf(st.y,st.m)[extra.week];if(W)day=W[w]}
     if(!day){const x=parse(t0);x.setDate(x.getDate()-dowOf(t0));base=ymd(x);
       if(m[1]&&/다음|담/.test(m[1]))day=addD(base,7+w);else if(m[1])day=addD(base,w);else{day=addD(base,w);if(day<t0)day=addD(day,7)}}
     rest=m[3]}
-  else if((m=line.match(/^(\d{1,2})\s*(?:\/|월\s*|\.)\s*(\d{1,2})\s*일?\s+(.+)$/))){const mo=+m[1],dd=+m[2];
+  else if((m=line.match(/^(\d{1,2})\s*(?:\/|월\s*|\.)\s*(\d{1,2})\s*일?에?\s+(.+)$/))){const mo=+m[1],dd=+m[2];
     if(mo>=1&&mo<=12&&dd>=1&&dd<=31){let y=+t0.slice(0,4);const s=y+'-'+pad(mo)+'-'+pad(Math.min(dd,new Date(y,mo,0).getDate()));if(isDate(s)){day=s<addD(t0,-60)&&isDate((y+1)+'-'+pad(mo)+'-'+pad(dd))?(y+1)+'-'+pad(mo)+'-'+pad(dd):s;rest=m[3]}}}
-  else if((m=line.match(/^(\d{1,2})\s*일\s+(.+)$/))){const dn=+m[1];const s=st.y+'-'+pad(st.m+1)+'-'+pad(Math.min(dn,new Date(st.y,st.m+1,0).getDate()));if(dn>=1&&dn<=31&&isDate(s)){day=s;rest=m[2]}}
+  else if((m=line.match(/^(\d{1,2})\s*일에?\s+(.+)$/))){const dn=+m[1];const s=st.y+'-'+pad(st.m+1)+'-'+pad(Math.min(dn,new Date(st.y,st.m+1,0).getDate()));if(dn>=1&&dn<=31&&isDate(s)){day=s;rest=m[2]}}
   return day?{day,rest:rest.trim()}:null}
 function addTasks(text,extra){
   const raw=text.split('\n').map(s=>s.trim()).filter(Boolean),cut=raw.filter(s=>s.length>200).length,lines=raw.map(s=>s.slice(0,200));
