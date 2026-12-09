@@ -303,7 +303,11 @@ const WDN={'월':0,'화':1,'수':2,'목':3,'금':4,'토':5,'일':6};
 function splitDate(line,extra){
   const t0=todayS();let m,day=null,rest=line;
   const addD=(s,n)=>{const x=parse(s);x.setDate(x.getDate()+n);return ymd(x)};
-  if((m=line.match(/^(오늘|내일|모레)\s+(.+)$/))){day=addD(t0,{오늘:0,내일:1,모레:2}[m[1]]);rest=m[2]}
+  if((m=line.match(/^(오늘|내일|모레|글피)\s+(.+)$/))){day=addD(t0,{오늘:0,내일:1,모레:2,글피:3}[m[1]]);rest=m[2]}
+  // "3일 뒤 병원"·"2주 후 검진"·"일주일 뒤 반납"
+  else if((m=line.match(/^(?:(\d{1,3})\s*(일|주)|(이틀|사흘|나흘|열흘|일주일|보름))\s*(?:뒤|후)에?\s+(.+)$/))){const n=m[1]?+m[1]*(m[2]==='주'?7:1):{이틀:2,사흘:3,나흘:4,열흘:10,일주일:7,보름:15}[m[3]];if(n<=366){day=addD(t0,n);rest=m[4]}}
+  // "다음 달 5일 관리비" → 오늘 기준 다음 달, 없는 날은 그 달 마지막 날
+  else if((m=line.match(/^(?:다음\s*달|담달)\s*(\d{1,2})\s*일에?\s+(.+)$/))&&+m[1]>=1&&+m[1]<=31){const x=parse(t0),y=x.getMonth()===11?x.getFullYear()+1:x.getFullYear(),mo=(x.getMonth()+1)%12;day=y+'-'+pad(mo+1)+'-'+pad(Math.min(+m[1],new Date(y,mo+1,0).getDate()));rest=m[2]}
   else if((m=line.match(/^(다음\s*주|담주|이번\s*주)?\s*([월화수목금토일])(?:요일|욜)에?\s+(.+)$/))){
     const w=WDN[m[2]];let base;
     if(!m[1]&&extra&&Number.isInteger(extra.week)){const W=weeksOf(st.y,st.m)[extra.week];if(W)day=W[w]}
