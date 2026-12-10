@@ -308,11 +308,13 @@ function splitDate(line,extra){
   else if((m=line.match(/^(?:(\d{1,3})\s*(일|주)|(이틀|사흘|나흘|열흘|일주일|보름))\s*(?:뒤|후)에?\s+(.+)$/))){const n=m[1]?+m[1]*(m[2]==='주'?7:1):{이틀:2,사흘:3,나흘:4,열흘:10,일주일:7,보름:15}[m[3]];if(n<=366){day=addD(t0,n);rest=m[4]}}
   // "다음 달 5일 관리비" → 오늘 기준 다음 달, 없는 날은 그 달 마지막 날
   else if((m=line.match(/^(?:다음\s*달|담달)\s*(\d{1,2})\s*일에?\s+(.+)$/))&&+m[1]>=1&&+m[1]<=31){const x=parse(t0),y=x.getMonth()===11?x.getFullYear()+1:x.getFullYear(),mo=(x.getMonth()+1)%12;day=y+'-'+pad(mo+1)+'-'+pad(Math.min(+m[1],new Date(y,mo+1,0).getDate()));rest=m[2]}
-  else if((m=line.match(/^(다음\s*주|담주|이번\s*주)?\s*([월화수목금토일])(?:요일|욜)에?\s+(.+)$/))){
+  // "월말 정산"·"이번 달 말 보고서"·"다음 달 말 카드값" → 그 달 마지막 날
+  else if((m=line.match(/^(월말|(?:이번\s*달|이달)\s*말|(?:다음\s*달|담달)\s*말)에?\s+(.+)$/))){const x=parse(t0),k=/다음|담/.test(m[1])?2:1;day=ymd(new Date(x.getFullYear(),x.getMonth()+k,0));rest=m[2]}
+  else if((m=line.match(/^(다다음\s*주|다음\s*주|담주|이번\s*주)?\s*([월화수목금토일])(?:요일|욜)에?\s+(.+)$/))){
     const w=WDN[m[2]];let base;
     if(!m[1]&&extra&&Number.isInteger(extra.week)){const W=weeksOf(st.y,st.m)[extra.week];if(W)day=W[w]}
     if(!day){const x=parse(t0);x.setDate(x.getDate()-dowOf(t0));base=ymd(x);
-      if(m[1]&&/다음|담/.test(m[1]))day=addD(base,7+w);else if(m[1])day=addD(base,w);else{day=addD(base,w);if(day<t0)day=addD(day,7)}}
+      if(m[1]&&/다다음/.test(m[1]))day=addD(base,14+w);else if(m[1]&&/다음|담/.test(m[1]))day=addD(base,7+w);else if(m[1])day=addD(base,w);else{day=addD(base,w);if(day<t0)day=addD(day,7)}}
     rest=m[3]}
   else if((m=line.match(/^(\d{1,2})\s*(?:\/|월\s*|\.)\s*(\d{1,2})\s*일?에?\s+(.+)$/))){const mo=+m[1],dd=+m[2];
     if(mo>=1&&mo<=12&&dd>=1&&dd<=31){let y=+t0.slice(0,4);const s=y+'-'+pad(mo)+'-'+pad(Math.min(dd,new Date(y,mo,0).getDate()));if(isDate(s)){day=s<addD(t0,-60)&&isDate((y+1)+'-'+pad(mo)+'-'+pad(dd))?(y+1)+'-'+pad(mo)+'-'+pad(dd):s;rest=m[3]}}}
