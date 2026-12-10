@@ -1232,7 +1232,7 @@ function putRoutine(r,d,withTime){
 function undoRoutine(res){const L=data().tasks;for(const t of res.made){const i=L.indexOf(t);if(i>=0)L.splice(i,1)}for(const t of res.fixed)t.tag=null}
 function applyRoutine(r,d,withTime){
   const res=putRoutine(r,d,withTime),made=res.made,fixed=res.fixed;
-  if(!made.length&&!fixed.length){toast('이미 다 들어 있어요');return}
+  if(!made.length&&!fixed.length){toast('할 일이 이미 다 들어 있어요');return}
   save();render();
   const msg=made.length?md(d)+'에 '+made.length+'개 넣었어요'+(fixed.length?' · '+fixed.length+'개는 이미 있어서 카테고리만 맞췄어요':'')+(withTime?'':' · 길게 눌러 시간 칸으로 끌어요'):'이미 다 들어 있어서 '+fixed.length+'개 카테고리만 맞췄어요';
   toast(msg,()=>{undoRoutine(res);save();render()});
@@ -2104,7 +2104,7 @@ function exportSheet(pre){
     pw?[h('p',{class:'hint',style:'margin:8px 0 0',text:'🔒 일기·기분이 들어 있어서 잠가 두면 안전해요. 비밀번호를 잊으면 열 수 없어요.'}),pw]:null,
     h('button',{class:'btn pri',type:'button',text:'백업 파일로 저장',on:{click:saveFile}}),
     h('button',{class:'btn',type:'button',text:'글로 복사하기 (카톡·메모에 붙여 두기)',on:{click:copy}}),
-    B&&B.share?h('button',{class:'btn',type:'button',text:'카톡·메모로 보내기',on:{click:()=>code().then(c=>{if(c.length>200000){toast('너무 커서 보내기가 안 돼요. 백업 파일로 저장해 주세요');return}B.share(c)},()=>{})}}):
+    B&&B.share?h('button',{class:'btn',type:'button',text:'카톡·메모로 보내기',on:{click:()=>code().then(c=>{if(c.length>200000){toast('기록이 많아서 메시지로 보낼 수 없어요. 백업 파일로 저장해 주세요');return}B.share(c)},()=>{})}}):
       navigator.share?h('button',{class:'btn',type:'button',text:'카톡·메모로 보내기',on:{click:()=>code().then(c=>navigator.share({title:'덤푸 백업',text:c}).catch(()=>{}),()=>{})}}):null);
 }
 function backupSaveClick(pre){if(demo){toast('예시 화면에서는 백업할 수 없어요. 예시를 닫은 뒤 해 주세요');return}exportSheet(typeof pre==='string'?pre:'')}
