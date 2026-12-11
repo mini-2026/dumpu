@@ -300,10 +300,17 @@ function splitTime(line){
 }
 // "내일 병원", "금요일 장보기", "25일 관리비", "11/20 치과", "다음 주 월요일 회의" → 날짜를 읽고 글에서 뺌
 const WDN={'월':0,'화':1,'수':2,'목':3,'금':4,'토':5,'일':6};
+// "금요일까지 과제"·"20일까지 보고서"·"내일까지 제출" → '까지'를 빼고 그 날에 (날짜로 못 읽으면 글 그대로)
 function splitDate(line,extra){
+  const r=splitDate0(line,extra);if(r)return r;
+  const l2=line.replace(/^(.{0,12}?(?:\d|일|요일|욜|오늘|내일|낼|모레|글피|월말|달\s*말|주말))까지(?=\s)/,'$1');
+  return l2!==line?splitDate0(l2,extra):null}
+function splitDate0(line,extra){
   const t0=todayS();let m,day=null,rest=line;
   const addD=(s,n)=>{const x=parse(s);x.setDate(x.getDate()+n);return ymd(x)};
-  if((m=line.match(/^(오늘|내일|모레|글피)\s+(.+)$/))){day=addD(t0,{오늘:0,내일:1,모레:2,글피:3}[m[1]]);rest=m[2]}
+  if((m=line.match(/^(오늘|내일\s*모레|낼\s*모레|내일|낼|모레|글피)에?\s+(.+)$/))){day=addD(t0,/모레$/.test(m[1])&&m[1].length>2?2:{오늘:0,내일:1,낼:1,모레:2,글피:3}[m[1]]);rest=m[2]}
+  // "이번 주말 청소"·"주말에 캠핑" → 이번 주 토요일(일요일이면 오늘), "다음 주말 캠핑" → 다음 주 토요일
+  else if((m=line.match(/^(이번\s*|다음\s*|담\s*)?주말에?\s+(.+)$/))){const dw=dowOf(t0);day=m[1]&&/다음|담/.test(m[1])?addD(t0,12-dw):dw===6?t0:addD(t0,5-dw);rest=m[2]}
   // "3일 뒤 병원"·"2주 후 검진"·"일주일 뒤 반납"
   else if((m=line.match(/^(?:(\d{1,3})\s*(일|주)|(이틀|사흘|나흘|열흘|일주일|보름))\s*(?:뒤|후)에?\s+(.+)$/))){const n=m[1]?+m[1]*(m[2]==='주'?7:1):{이틀:2,사흘:3,나흘:4,열흘:10,일주일:7,보름:15}[m[3]];if(n<=366){day=addD(t0,n);rest=m[4]}}
   // "다음 달 5일 관리비" → 오늘 기준 다음 달, 없는 날은 그 달 마지막 날
