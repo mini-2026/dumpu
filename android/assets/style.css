@@ -589,3 +589,21 @@ button.lab.big.tap{font-size:12px}
 
 .soon{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 8px}.soon-t{font-size:13px;font-weight:700;color:var(--ann)}.soon-b{min-height:44px;padding:4px 10px;border-radius:18px;border:1.5px solid var(--ann);background:var(--card);color:inherit;font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.soon-b b{color:var(--ann)}
 .cal .lab.ev{font-weight:600}.cal .lab.ev.dn{opacity:.5;text-decoration:line-through}.cal .lab.ev.tc0{color:var(--t0)}.cal .lab.ev.tc1{color:var(--t1)}.cal .lab.ev.tc2{color:var(--t2)}.cal .lab.ev.tc3{color:var(--t3)}.cal .lab.ev.tc4{color:var(--t4)}.cal .lab.ev.tc5{color:var(--t5)}.cal .lab.ev.tc6{color:var(--t6)}.cal .lab.ev.tc7{color:var(--t7)}.cal .lab.more{color:var(--muted);font-weight:500}
+
+/* VOC 12/13: 습관 + 버튼·날짜 줄 밀기·데일리 머리·설명 닫기·좁은 계획 칸 글씨 가로로 */
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;background:var(--cobalt);color:#fff;font-size:30px;font-weight:400;line-height:1;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.28);z-index:6}
+.ht.hscroll{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.ht.hscroll .ht-r,.nz .ht.hscroll .ht-r{grid-template-columns:repeat(var(--n),34px) 44px;width:max-content;gap:3px}
+.ht.hscroll .ht-r>.ht-n{position:sticky;left:0;justify-self:start;max-width:calc(100vw - 48px);z-index:1}
+.ht.hscroll .ht-s{position:sticky;right:0;background:var(--paper);padding-left:4px;z-index:1;align-self:stretch;display:flex;align-items:center;justify-content:flex-end}
+.ht.hscroll .ht-head .ht-s{justify-content:center}
+.ht.hscroll .ht-c{height:34px;max-height:none}
+.hbar .lb.hck{width:28px;height:28px;border-radius:8px;background:var(--cobalt);color:#fff;display:inline-grid;place-items:center;font-size:16px;font-weight:800;margin-right:2px}
+.dhead{flex-wrap:wrap;row-gap:8px}.dhead .num{flex:none;white-space:nowrap}.dhead .t{flex:1 1 auto;min-width:0}
+.dsum{order:3;flex:1 1 100%;min-width:0;display:flex;flex-wrap:wrap;gap:6px}
+.dsum .lab,.dsum .appt{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;line-height:1.4;padding:4px 10px;border-radius:999px;background:var(--line);color:var(--ink)}
+.dsum .appt.done{text-decoration:line-through;opacity:.6}
+.hint.tip{position:relative;padding-right:40px}
+.tip-x{position:absolute;right:-6px;top:50%;transform:translateY(-50%);width:44px;height:44px;font-size:18px;color:var(--muted)}
+.tt-p .row .top{flex-wrap:wrap;row-gap:4px}
+.tt-p .row .txt{flex:1 1 100%;min-width:0;word-break:keep-all;overflow-wrap:anywhere}

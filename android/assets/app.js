@@ -1079,19 +1079,23 @@ function vDaily(){
   const bName=st.brush==null||st.brush==='erase'?null:st.brush.startsWith('q:')?(quickList()[+st.brush.slice(2)]||{text:''}).text:st.brush.startsWith('cat:')?tagName(+st.brush.slice(4)):(data().tasks.find(t=>t.id===st.brush)||{text:''}).text.slice(0,10);
   const sum=actualBox([d],'오늘');
   const labs=labelsOf(d);const aw=awayOf(d);
-  return [h('div',{class:'head'},h('div',{class:'num',text:String(dt.getDate())}),
-      h('div',{class:'t'},h('b',{text:'데일리'}),h('span',{text:(dt.getMonth()+1)+'월 '+(wi+1)+'주차 · '+DOW[dowOf(d)]+'요일'+(d===todayS()?' · 오늘':'')}),labs.length?h('div',null,labelSpans(d,'lab big')):null),
-      h('div',{class:'nav'},h('button',{type:'button','aria-label':'전날',text:'‹',on:{click:()=>shift(-1)}}),h('button',{type:'button','aria-label':'다음날',text:'›',on:{click:()=>shift(1)}}),searchBtn(),gearBtn())),
+  // 그날 약속: 시간 정한 일(루틴·습관 제외)이나 '약속·일정' 카테고리 — 머리 오른쪽에 기념일과 같이
+  const appts=ts.filter(t=>!t.rep&&!t.fromRep&&!t.hab&&(t.time||/약속|일정/.test(hasTag(t)?tagName(t.tag):''))).sort(byTime).slice(0,2);
+  return [h('div',{class:'head dhead'},h('div',{class:'num',text:String(dt.getDate())}),
+      h('div',{class:'t'},h('b',{text:'데일리'}),h('span',{text:(dt.getMonth()+1)+'월 '+(wi+1)+'주차 · '+DOW[dowOf(d)]+'요일'+(d===todayS()?' · 오늘':'')})),
+      labs.length||appts.length?h('div',{class:'dsum','aria-label':'이 날 기념일·약속'},labelSpans(d,'lab'),appts.map(t=>h('span',{class:'appt'+(t.done?' done':''),text:(t.time?t.time+' ':'📌 ')+t.text}))):null,
+      h('div',{class:'nav'},searchBtn(),gearBtn())),
     d===todayS()?lateBox('day'):null,
     d===todayS()?annivSoon(d):null,
     habitBar(d),
     h('div',{class:'add'},inp,h('button',{class:'go',type:'button',text:'추가',on:{click:go}})),
     h('div',{class:'linkrow'},h('button',{type:'button',class:'linkbtn',text:'+ 여러 개·루틴으로 적기',on:{click:()=>multiAdd(md(d)+' 할 일 적기',{week:wi,day:d,month:mkOf(d),src:'d'},md(d)+'에')}}),
       h('button',{type:'button',class:'linkbtn rt',text:'📦 묶음 한 번에 넣기'+((data().routines||[]).length?'':' (기상·등원 준비처럼)'),on:{click:()=>routineSheet(d)}})),tagPicker(),
-    h('p',{class:'hint',text:'앞에 시간을 쓰면(3시 병원) 타임라인에 들어가요.'},d!==todayS()?[' ',h('button',{type:'button',style:'color:var(--cobalt);font-weight:700',text:'오늘로 가기',on:{click:()=>{st.day=todayS();render()}}})]:null),
+    tipP('dadd','앞에 시간을 쓰면(3시 병원) 타임라인에 들어가요. 시간 없이 쓰면 할 일로 들어가고, 했으면 눌러서 줄을 그어요.'),
+    d!==todayS()?h('p',{class:'hint'},h('button',{type:'button',style:'color:var(--cobalt);font-weight:700',text:'오늘로 가기',on:{click:()=>{st.day=todayS();render()}}})):null,
     !ts.length?emptyBox(fromWeek.length?'이 날 할 일이 없어요. 위에 바로 적거나, 아래 "이번 주에서 가져오기"에서 골라 주세요.':'이 날 할 일이 없어요. 위클리에서 요일을 누르거나 위에 바로 적어 주세요.'):null,
-    untimed.length||timed.length?[h('div',{class:'sec','data-drop':'notime',text:'시간 안 정함 '+untimed.length+(untimed.length?' · 길게 눌러 아래 계획 칸으로 끌기':'')}),h('div',{class:'list','data-list':'u','data-drop':'notime'},untimed.map(t=>taskRow(t,null,{noDay:true,drop:true,brush:true,timer:d===todayS()})))]:null,
-    h('div',{class:'sec'},'타임라인 (10분 칸) ',aw?null:h('button',{type:'button',class:'imgbtn',text:'🖼 이미지로 저장·공유',on:{click:()=>dayImage(d)}}),aw?null:h('button',{type:'button',class:'imgbtn',text:'✈️ 여행·휴가',on:{click:()=>awaySheet(d)}})),aw?awayBox(aw,d):[brush,h('p',{class:'hint',style:'margin:0 0 8px',text:st.brush==='erase'?'지울 시작 칸과 끝 칸을 차례로 눌러 주세요.':bName?ro('"'+bName+'"')+' 칠하는 중 · 칸을 누르거나 길게 누른 채 밀어요.':'시작 칸과 끝 칸을 차례로 누르면 그 사이를 칠하고 할 일을 적어요. 할 일 옆 🖌는 그 일로 칠하고, 칠한 칸을 누르면 고치거나 지워요.'}),tt],
+    untimed.length||timed.length?[h('div',{class:'sec','data-drop':'notime',text:'할 일'+(untimed.length?' '+untimed.length:'')}),h('div',{class:'list','data-list':'u','data-drop':'notime'},untimed.map(t=>taskRow(t,null,{noDay:true,drop:true,brush:true,timer:d===todayS()})))]:null,
+    h('div',{class:'sec'},'타임라인 (10분 칸) ',aw?null:h('button',{type:'button',class:'imgbtn',text:'🖼 이미지로 저장·공유',on:{click:()=>dayImage(d)}}),aw?null:h('button',{type:'button',class:'imgbtn',text:'✈️ 여행·휴가',on:{click:()=>awaySheet(d)}})),aw?awayBox(aw,d):[brush,(st.brush==='erase'||bName?h('p',{class:'hint',style:'margin:0 0 8px',text:st.brush==='erase'?'지울 시작 칸과 끝 칸을 차례로 눌러 주세요.':ro('"'+bName+'"')+' 칠하는 중 · 칸을 누르거나 길게 누른 채 밀어요.'}):tipP('tline','시작 칸과 끝 칸을 차례로 누르면 그 사이를 칠하고 할 일을 적어요. 할 일 옆 🖌는 그 일로 칠하고, 칠한 칸을 누르면 고치거나 지워요.')),tt],
     st.anc&&st.anc.day===d?h('div',{class:'ancbar'},h('span',null,h('b',{text:slotT(st.anc.slot)}),'부터 · 끝 칸을 눌러요'),
       h('button',{type:'button',text:'이 칸만',on:{click:()=>{const a=st.anc.slot;st.anc=null;applyRange(d,a,a)}}}),h('button',{type:'button',text:'취소',on:{click:()=>{st.anc=null;render()}}})):null,
     sum,
@@ -1259,11 +1263,14 @@ const ICON_SETS=[
 const iconsOf=t=>{try{return [...new Intl.Segmenter('ko',{granularity:'grapheme'}).segment(t)].map(x=>x.segment)}catch(e){return (t.match(/(\p{Extended_Pictographic}\uFE0F?(\u200D\p{Extended_Pictographic}\uFE0F?)*|\p{Emoji_Presentation})/gu)||[])}};
 const hbMark=hb=>hb.icon||'♥';
 // 데일리 맨 위 '오늘 습관' 버튼 줄: 누르면 바로 했어요 표시
+// 한 번 읽으면 되는 설명은 ×로 닫고, 설정에서 다시 보기
+function tipP(k,text,extra){const S=data().settings;if((S.tips||[]).includes(k))return null;
+  return h('p',{class:'hint tip'},text,extra||null,h('button',{type:'button',class:'tip-x','aria-label':'이 설명 닫기',text:'×',on:{click:()=>{S.tips=[...(S.tips||[]),k];save();render();toast('설명을 닫았어요 · 설정에서 다시 볼 수 있어요',()=>{S.tips=(S.tips||[]).filter(x=>x!==k);save();render()},'되돌리기')}}}))}
 function habitBar(d){
   if(d>todayS())return null;
   const H=activeHabits().filter(hb=>habitOn(hb,d)&&(!hb.since||hb.since<=d));
   if(!H.length)return null;
-  return h('div',{class:'hbar'},h('span',{class:'lb',text:d===todayS()?'오늘 습관':'이 날 습관'}),
+  return h('div',{class:'hbar'},h('span',{class:'lb hck',role:'img','aria-label':d===todayS()?'오늘 습관':'이 날 습관',title:'습관 체크 · 습관 탭과 같이 체크돼요',text:'✓'}),
     H.map(hb=>{const on=habitDone(hb,d);return h('button',{type:'button',class:'chip'+(on?' on':''),'aria-pressed':String(on),'aria-label':hb.name+(on?' 했어요':' 안 했어요'),on:{click:()=>toggleHabit(hb,d)}},(on?'✓ ':'')+hb.name)}));
 }
 function habitDone(hb,d){return ((data().hchk||{})[d]||[]).includes(hb.id)}
@@ -1280,7 +1287,7 @@ function toggleHabit(hb,d){
   if(!D.hchk[d].length)delete D.hchk[d];
   // 오늘 습관을 누르면 지금 시간으로 데일리에 저절로 들어가요 (끄면 같이 빠져요)
   const mine=D.tasks.find(t=>t.hab===hb.id&&t.day===d);let added=null;
-  if(on&&d===todayS()&&!mine){const x=new Date();
+  if(on&&d===todayS()&&!mine&&D.settings.habDaily){const x=new Date();
     added={id:uid(),text:hb.name,tag:okTag(hb.tag)?hb.tag:null,rep:null,month:mkOf(d),week:weekOfDay(d),day:d,time:pad(x.getHours())+':'+pad(x.getMinutes()),done:true,doneAt:d,src:'d',hab:hb.id};
     D.tasks.push(added)}
   else if(!on&&mine)D.tasks.splice(D.tasks.indexOf(mine),1);
@@ -1318,23 +1325,16 @@ function diffTxt(now,prev){if(prev==null)return '';const d=now-prev;return d===0
 function vHabit(){
   const D=data(),H=activeHabits(),ARCH=D.habits.filter(x=>x.arch),t0=todayS();
   const last=new Date(st.y,st.m+1,0).getDate();
-  const pages=[[1,10],[11,20],[21,last]];
-  if(st.hpage==null){const td=parse(t0);st.hpage=td.getFullYear()===st.y&&td.getMonth()===st.m?Math.min(2,Math.floor((td.getDate()-1)/10)):0}
-  const all=st.hview==='month';
-  const [p0,p1]=all?[1,last]:pages[st.hpage];
-  const days=[];for(let i=p0;i<=p1;i++)days.push(mKey()+'-'+pad(i));
+  const all=false; // 한 달 전체를 옆으로 밀어서 봐요 (1~10일 버튼 없앰)
   const monthDays=[];for(let i=1;i<=last;i++)monthDays.push(mKey()+'-'+pad(i));
+  const days=monthDays;
   const upto=monthDays.filter(x=>x<=t0);
-  const inp=h('input',{id:'hAdd',placeholder:'예: 헬스장, 영어 공부, 물 2L',maxlength:'20',on:{keydown:e=>{if(e.key==='Enter'&&!e.isComposing)go()}}});
-  function go(){const v=inp.value.trim().slice(0,20);if(!v){toast('습관 이름을 적어 주세요');return}
-    if(D.habits.some(x=>!x.arch&&x.name.trim().toLowerCase()===v.toLowerCase())){toast('"'+v+'" 습관이 이미 있어요');return}
-    const hb={id:uid(),name:v,tag:st.addTag,dows:null,since:todayS()};D.habits.push(hb);inp.value='';save();render();toast(v+' 습관을 넣었어요 · 이름을 누르면 요일·목표를 정할 수 있어요')}
   const cell=(hb,d,cls)=>{const on=habitDone(hb,d),pz=isPaused(hb,d),sch=habitOn(hb,d),memo=hNote(hb,d);
     const b=h('button',{type:'button',class:'ht-c'+(on?' on c'+cls:'')+(d>t0?' fut':'')+(sch?'':' off')+(pz?' pz':'')+(d===t0?' now':'')+(memo?' memo':''),'data-hb':hb.id,'data-d':d,
       'aria-label':md(d)+' '+hb.name+(on?' 했어요':pz?' 쉬는 기간':sch?' 안 했어요':' 쉬는 날')+(memo?' · 메모 '+memo:'')+' · 길게 누르면 메모',title:memo||null,'aria-pressed':on?'true':'false',
       text:on?(all?'':(hb.icon||'✓')):pz&&!all?'⏸':(sch||all?'':'·'),on:{click:()=>{if(Date.now()<HL.until)return;toggleHabit(hb,d)},contextmenu:e=>{e.preventDefault();if(Date.now()<HL.until)return;memoSheet(hb,d)}}});
     return b};
-  const tbl=h('div',{class:'ht'+(all?' all':''),style:'--n:'+days.length},
+  const tbl=h('div',{class:'ht hscroll',style:'--n:'+days.length,'aria-label':'날짜 줄 · 옆으로 밀어서 넘겨요'},
     h('div',{class:'ht-r ht-head'},h('span',{class:'ht-n'}),days.map(d=>{const n=+d.slice(8);return h('span',{class:'ht-d'+(d===t0?' tdy':'')+(dowOf(d)===6||holOf(d)?' red':dowOf(d)===5?' blue':'')},all?(n===1||n%5===0?h('b',{text:String(n)}):h('b',{text:'\u00a0'})):[h('b',{text:String(n)}),DOW[dowOf(d)]])}),h('span',{class:'ht-s',text:'이번 달'})),
     H.map(hb=>{const hi=D.habits.indexOf(hb);const cls=okTag(hb.tag)?colOf(hb.tag):'n';const r=habitRate(hb,upto);
       return h('div',{class:'ht-r','data-hab':hi},
@@ -1343,12 +1343,15 @@ function vHabit(){
         h('span',{class:'ht-s',text:hb.goal?'주 '+weekCount(hb,t0)+'/'+hb.goal:r.n+'/'+r.of}))}));
   const reps=D.reps;
   const recentMemos=[];for(const d of [...monthDays].reverse()){const o=(D.hnote||{})[d]||{};for(const hb of H)if(o[hb.id])recentMemos.push({d,hb,t:o[hb.id]});if(recentMemos.length>=6)break}
+  // 날짜 줄 위치: 체크할 때마다 처음으로 돌아가지 않게 기억, 달이 바뀌면 오늘(지난 며칠이 보이게)로
+  const hk=mKey();
+  setTimeout(()=>{if(!tbl.isConnected)return;const cw=(tbl.scrollWidth||0)/(days.length+1);
+    tbl.scrollLeft=st.hsx&&st.hsx.k===hk?st.hsx.x:(t0.slice(0,7)===hk?Math.max(0,(+t0.slice(8))*cw-tbl.clientWidth+cw*1.5):0);st.hsx={k:hk,x:tbl.scrollLeft};
+    tbl.addEventListener('scroll',()=>{st.hsx={k:hk,x:tbl.scrollLeft}},{passive:true})},0);
   return [head('습관',H.length?'습관 '+H.length+'개':'매일 체크'),
-    h('div',{class:'add'},inp,h('button',{class:'go',type:'button',text:'추가',on:{click:go}})),tagPicker(),
-    h('div',{class:'weeks'},pages.map(([a,b],i)=>h('button',{type:'button',class:'chip'+(!all&&i===st.hpage?' on':''),text:a+'~'+b+'일',on:{click:()=>{st.hview=null;st.hpage=i;render()}}})),
-      h('button',{type:'button',class:'chip'+(all?' on':''),text:'한 달 한눈에',on:{click:()=>{st.hview=all?null:'month';render()}}})),
-    H.length?tbl:h('div',{class:'empty'},h('div',{text:'아직 습관이 없어요. 위 칸에 "헬스장"처럼 적고 [추가]를 눌러 주세요.'}),!demo&&!real.habits.length?h('button',{type:'button',text:'예시로 둘러보기',on:{click:startDemo}}):null),
-    H.length?h('p',{class:'hint',text:'칸을 누르면 체크, 길게 누르면 메모(벤치 60kg 등). 습관 이름을 누르면 아이콘·요일·목표·알림·쉬는 기간을 정해요. ≡를 끌면 순서가 바뀌어요.'}):null,
+    H.length?tbl:h('div',{class:'empty'},h('div',{text:'아직 습관이 없어요. 아래 + 버튼을 눌러 "헬스장"처럼 적어 주세요.'}),!demo&&!real.habits.length?h('button',{type:'button',text:'예시로 둘러보기',on:{click:startDemo}}):null),
+    H.length?tipP('htab','날짜 줄은 옆으로 밀어서 넘겨요. 칸을 누르면 체크, 길게 누르면 메모(벤치 60kg 등). 습관 이름을 누르면 아이콘·요일·목표·알림·쉬는 기간을 정해요. ≡를 끌면 순서가 바뀌어요.'):null,
+    h('button',{type:'button',class:'fab','aria-label':'습관 추가',text:'+',on:{click:habitAddSheet}}),
     recentMemos.length?h('div',{class:'mlist'},h('b',{text:'최근 메모'}),recentMemos.slice(0,6).map(m=>h('button',{type:'button',class:'mrow',on:{click:()=>memoSheet(m.hb,m.d)}},h('span',{class:'md',text:md(m.d)}),h('span',{class:'tc'+(okTag(m.hb.tag)?colOf(m.hb.tag):'n'),text:(m.hb.icon||'♥')+' '+m.hb.name.slice(0,8)}),h('span',{class:'mt',text:m.t})))):null,
     H.length&&upto.length?h('div',{class:'rbox'},h('b',{text:(st.m+1)+'월 달성률'}),H.map(hb=>{const r=habitRate(hb,upto),cls=okTag(hb.tag)?colOf(hb.tag):'n',streak=habitStreak(hb,t0);
       const pm=prevMonthDays(),pr=pm.some(d=>habitDone(hb,d))?habitRate(hb,pm).pc:null;
@@ -1362,6 +1365,19 @@ function vHabit(){
         h('button',{type:'button',class:'chip',text:'지우기',on:{click:()=>delHabit(hb)}})))}))]:null,
     reps.length?[h('div',{class:'sec',text:'루틴 중 습관으로 옮기기'}),h('p',{class:'hint',text:'예전에 루틴으로 넣은 것 중 습관(헬스·공부 등)만 옮기면 달력에서 빠지고 여기서 체크해요. 학원·청소 같은 일정은 그대로 두면 돼요.'}),
       h('div',{class:'list'},reps.map(r=>h('div',{class:'row'},h('div',{class:'top'},h('span',{class:'txt',text:r.text+' · '+repLabel(r)}),h('button',{type:'button',class:'chip on',text:'습관으로',on:{click:()=>repToHabit(r)}})))))]:null];
+}
+// 습관 추가: 아래 + 버튼 → 이름·카테고리 (매일 보일 필요 없어서 위에서 뺐어요)
+function habitAddSheet(){
+  const D=data();let tag=st.addTag==null?null:st.addTag;
+  const inp=h('input',{id:'hAdd',placeholder:'예: 헬스장, 영어 공부, 물 2L',maxlength:'20',enterkeyhint:'done',on:{keydown:e=>{if(e.key==='Enter'&&!e.isComposing)go()}}});
+  const tags=h('div',{class:'tags'});
+  const drawTags=()=>tags.replaceChildren(h('span',{class:'lb',text:'카테고리'}),...[null,...tagIdx()].map(i=>h('button',{type:'button',class:'chip'+(tag===i?' on':''),'aria-pressed':tag===i?'true':'false',on:{click:()=>{tag=i;drawTags()}}},i==null?'없음':[h('i',{class:'c'+colOf(i)}),tagName(i)])));
+  drawTags();
+  function go(){const v=inp.value.trim().slice(0,20);if(!v){toast('습관 이름을 적어 주세요');inp.focus();return}
+    if(D.habits.some(x=>!x.arch&&x.name.trim().toLowerCase()===v.toLowerCase())){toast('"'+v+'" 습관이 이미 있어요');return}
+    const hb={id:uid(),name:v,tag,dows:null,since:todayS()};D.habits.push(hb);st.addTag=tag;save();close();render();toast(v+' 습관을 넣었어요 · 이름을 누르면 요일·목표를 정할 수 있어요')}
+  const close=sheet(h('h3',{text:'습관 추가'}),inp,tags,h('button',{class:'btn pri',type:'button',text:'추가',on:{click:go}}));
+  setTimeout(()=>inp.focus(),60);
 }
 function repToHabit(r){
   const D=data();const hb={id:uid(),since:todayS(),name:r.text.slice(0,20),tag:r.tag,dows:r.type==='week'&&Array.isArray(r.dows)&&r.dows.length?[...r.dows]:null};D.habits.push(hb);D.hchk=D.hchk||{};
@@ -1761,6 +1777,9 @@ function settingsSheet(){
       h('div',{class:'sec',text:'타임라인에 보일 시간'}),
       h('div',{class:'set'},h('span',null,'새벽 시간 보기',h('small',{text:'새벽 4시부터 보여요'})),h('button',{type:'button',class:'sw'+(S.early?' on':''),'aria-label':'새벽 시간 보기',on:{click:()=>{S.early=!S.early;save();render();draw()}}})),
       h('div',{class:'set'},h('span',null,'밤 시간 보기',h('small',{text:'밤 11시~새벽 2시까지 보여요'})),h('button',{type:'button',class:'sw'+(S.late?' on':''),'aria-label':'밤 시간 보기',on:{click:()=>{S.late=!S.late;save();render();draw()}}})),
+      h('div',{class:'sec',text:'습관'}),
+      h('div',{class:'set'},h('span',null,'습관 체크하면 데일리에도 기록',h('small',{text:'오늘 습관을 체크한 지금 시각으로 타임라인에 들어가요. 몰아서 체크하면 꺼 두세요.'})),h('button',{type:'button',class:'sw'+(S.habDaily?' on':''),'aria-label':'습관 체크하면 데일리에도 기록','aria-pressed':S.habDaily?'true':'false',on:{click:()=>{S.habDaily=!S.habDaily;save();draw();toast(S.habDaily?'습관을 체크하면 데일리에도 넣어요':'습관 체크는 습관 탭에만 남아요')}}})),
+      (S.tips||[]).length?h('div',{class:'set'},h('span',null,'닫은 설명 다시 보기',h('small',{text:'×로 닫은 사용법 설명 '+S.tips.length+'개'})),h('button',{type:'button',class:'chip',text:'다시 보기',on:{click:()=>{S.tips=[];save();render();draw();toast('설명을 다시 보여 드려요')}}})):null,
       h('div',{class:'sec',text:'글자 크기'}),
       h('div',{class:'chips',style:'padding-left:0;margin-bottom:6px'},[[1,'보통'],[1.15,'크게'],[1.3,'아주 크게']].map(([v,l])=>h('button',{type:'button',class:'chip'+(((S.font||1)===v)?' on':''),text:l,'aria-pressed':((S.font||1)===v)?'true':'false',on:{click:()=>{S.font=v;save();applyFont();render();draw()}}}))),
       h('div',{class:'sec',text:'화면 색'}),
@@ -2175,7 +2194,7 @@ function importData(o){
     for(const k in d.hnote){if(!isDate(k)||++n>20000)continue;const v=d.hnote[k];if(!v||typeof v!=='object')continue;const o={};
       for(const id in v){if(ids.has(id)){const t=cleanStr(v[id],40).trim();if(t)o[id]=t}}if(Object.keys(o).length)out.hnote[k]=o}}
   const S=d.settings||{};
-  out.settings.alarm=S.alarm===true;out.settings.theme=['auto','light','dark'].includes(S.theme)?S.theme:'auto';out.settings.font=[1,1.15,1.3].includes(S.font)?S.font:1;out.settings.time=isTime(S.time)?S.time:'08:00';out.settings.hol=S.hol!==false;out.settings.early=S.early===true;out.settings.late=S.late===true;out.settings.palV=2;out.settings.remind=[-1,0,10,30,60].includes(S.remind)?S.remind:10;out.settings.hourly=S.hourly===true;out.settings.hFrom=Number.isInteger(S.hFrom)&&S.hFrom>=0&&S.hFrom<24?S.hFrom:9;out.settings.hTo=Number.isInteger(S.hTo)&&S.hTo>=0&&S.hTo<24?S.hTo:22;
+  out.settings.alarm=S.alarm===true;out.settings.theme=['auto','light','dark'].includes(S.theme)?S.theme:'auto';out.settings.font=[1,1.15,1.3].includes(S.font)?S.font:1;out.settings.time=isTime(S.time)?S.time:'08:00';out.settings.hol=S.hol!==false;out.settings.early=S.early===true;out.settings.late=S.late===true;out.settings.palV=2;out.settings.remind=[-1,0,10,30,60].includes(S.remind)?S.remind:10;out.settings.hourly=S.hourly===true;out.settings.habDaily=S.habDaily===true;out.settings.tips=Array.isArray(S.tips)?[...new Set(S.tips.filter(x=>['dadd','tline','htab'].includes(x)))]:[];out.settings.hFrom=Number.isInteger(S.hFrom)&&S.hFrom>=0&&S.hFrom<24?S.hFrom:9;out.settings.hTo=Number.isInteger(S.hTo)&&S.hTo>=0&&S.hTo<24?S.hTo:22;
   if(Array.isArray(S.tags)&&S.tags.length){const seen=new Set();out.settings.tags=S.tags.slice(0,8).map((x,i)=>{let v=cleanStr(x,8).trim()||('카테고리'+(i+1)),q=2;const b=v.slice(0,7);while(seen.has(v))v=b+q++;seen.add(v);return v})}
   out.settings.tagColor=out.settings.tags.map((_,i)=>Array.isArray(S.tagColor)&&Number.isInteger(S.tagColor[i])&&S.tagColor[i]>=0&&S.tagColor[i]<8?S.tagColor[i]:i%8);
   if(S.palV!==2){const MAP=[4,3,1,6,5,2,3,7];out.settings.tagColor=out.settings.tagColor.map(o=>MAP[o])}
@@ -2232,7 +2251,7 @@ function stepBy(k){
   const el=document.getElementById('app');
   el.addEventListener('touchstart',e=>{
     if(e.touches.length!==1||closeLayer||(window.AppInfo&&AppInfo.isOpen())||st.pick){x0=null;return}
-    if(e.target.closest('input,textarea,.weeks,.hgrid,.tl-add,.tt-g,.brush')){x0=null;return}
+    if(e.target.closest('input,textarea,.weeks,.hgrid,.tl-add,.tt-g,.brush,.hscroll')){x0=null;return}
     x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});
   el.addEventListener('touchend',e=>{
     if(x0==null)return;if(DR.on||Date.now()<DR.until){x0=null;return}const t=e.changedTouches[0];const dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
