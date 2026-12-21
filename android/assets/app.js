@@ -19,7 +19,7 @@ const isDate=s=>{if(typeof s!=='string'||!/^\d{4}-\d\d-\d\d$/.test(s))return fal
 const isTime=s=>typeof s==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(s);
 const MOODS=['😆','😊','🙂','😐','😔','😢','😠','😴']; // 오늘 기분
 const MOOD_NAMES=['아주 좋음','좋음','괜찮음','보통','울적함','슬픔','화남','피곤함']; // 화면 읽기용 이름
-const blank=()=>({tasks:[],reps:[],annivs:[],aways:[],routines:[],logs:{},ents:{},diary:{},mood:{},habits:[],hchk:{},hnote:{},settings:{remind:10,alarm:false,time:'08:00',tags:['회사','집','약속'],tagColor:[4,2,0],hol:true,early:false,late:false,hourly:false,hFrom:9,hTo:22,palV:2}});
+const blank=()=>({tasks:[],reps:[],annivs:[],aways:[],routines:[],logs:{},ents:{},diary:{},mood:{},habits:[],hchk:{},hnote:{},settings:{remind:10,alarm:false,time:'08:00',tags:['회사','집','약속'],tagColor:[4,2,0],hol:true,early:false,late:false,hourly:false,hFrom:9,hTo:22,palV:2,theme:'light',thLight:true}});
 
 // ── 공휴일 (한국천문연구원 월력요항·정부 발표 기준, 2026~2028)
 const HOL={
@@ -66,6 +66,8 @@ function labelsOf(s){
 let real=blank();
 let brokenSaved=false;
 try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&Array.isArray(v.tasks)){real=Object.assign(blank(),v);real.settings=Object.assign(blank().settings,{tagColor:undefined,palV:1},v.settings||{})}}catch(e){
+/* 화면 색 기본은 밝게(12/21): 예전 기본값 '폰 설정 따라'는 한 번만 밝게로 */
+if(real.settings.theme!=='light'&&real.settings.theme!=='dark'&&!(real.settings.theme==='auto'&&real.settings.thLight))real.settings.theme='light';real.settings.thLight=true;
   // 저장된 글을 읽지 못하면 덮어쓰기 전에 따로 옮겨 두고 한 번 알려 줘요
   try{const raw=localStorage.getItem(KEY);if(raw){localStorage.setItem(KEY+'.broken',raw);brokenSaved=true}}catch(e2){}}
 // 저장 데이터 일부가 망가져도 앱이 빈 화면이 되지 않게 모양 맞추기
@@ -1518,6 +1520,9 @@ function startDemo(){
 
 const ICONS={habit:'M5 5h14v14H5z M8.5 12.5l2.5 2.5 5-5',monthly:'M4 6h16v14H4z M4 10h16 M8 3v4 M16 3v4',weekly:'M4 6h16v12H4z M9 6v12 M14 6v12',daily:'M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16 M12 8v4l3 2'};
 const TABS=[['monthly','먼슬리'],['weekly','위클리'],['daily','데일리'],['habit','습관']];
+/* 화면 색·글자 크기: 정보 창(왼쪽 아래 버전) '화면' 카드에서 바꿈 (모든 앱 같게, 12/21) */
+window.APP_VIEW={sizes:[[1,'보통'],[1.15,'크게'],[1.3,'아주 크게']],get:()=>({theme:real.settings.theme||'light',size:data().settings.font||1}),
+  set:(k,v)=>{if(k==='theme'&&['auto','light','dark'].includes(v)){real.settings.theme=v;save();applyTheme()}else if(k==='size'&&[1,1.15,1.3].includes(+v)){data().settings.font=+v;save();applyFont()}else return;try{render();draw()}catch(e){}}};
 function applyTheme(){const th=real.settings.theme,r=document.documentElement;if(th==='light'||th==='dark')r.dataset.theme=th;else delete r.dataset.theme;
   const dark=th==='dark'||(th!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark?'#12151F':'#FBFAF6'}
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(e){}
@@ -1786,10 +1791,6 @@ function settingsSheet(){
       h('div',{class:'sec',text:'습관'}),
       h('div',{class:'set'},h('span',null,'습관 체크하면 데일리에도 기록',h('small',{text:'오늘 습관을 체크한 지금 시각으로 타임라인에 들어가요. 몰아서 체크하면 꺼 두세요.'})),h('button',{type:'button',class:'sw'+(S.habDaily?' on':''),'aria-label':'습관 체크하면 데일리에도 기록','aria-pressed':S.habDaily?'true':'false',on:{click:()=>{S.habDaily=!S.habDaily;save();draw();toast(S.habDaily?'습관을 체크하면 데일리에도 넣어요':'습관 체크는 습관 탭에만 남아요')}}})),
       (S.tips||[]).length?h('div',{class:'set'},h('span',null,'닫은 설명 다시 보기',h('small',{text:'×로 닫은 사용법 설명 '+S.tips.length+'개'})),h('button',{type:'button',class:'chip',text:'다시 보기',on:{click:()=>{S.tips=[];save();render();draw();toast('설명을 다시 보여 드려요')}}})):null,
-      h('div',{class:'sec',text:'글자 크기'}),
-      h('div',{class:'chips',style:'padding-left:0;margin-bottom:6px'},[[1,'보통'],[1.15,'크게'],[1.3,'아주 크게']].map(([v,l])=>h('button',{type:'button',class:'chip'+(((S.font||1)===v)?' on':''),text:l,'aria-pressed':((S.font||1)===v)?'true':'false',on:{click:()=>{S.font=v;save();applyFont();render();draw()}}}))),
-      h('div',{class:'sec',text:'화면 색'}),
-      h('div',{class:'chips',style:'padding-left:0;margin-bottom:6px'},[['auto','폰 설정 따라'],['light','밝게'],['dark','어둡게']].map(([v,l])=>{const cur=real.settings.theme||'auto';return h('button',{type:'button',class:'chip'+(cur===v?' on':''),text:l,'aria-pressed':cur===v?'true':'false',on:{click:()=>{real.settings.theme=v;save();applyTheme();render();draw()}}})})),
       h('div',{class:'sec',text:'달력'}),
       h('div',{class:'set'},h('span',null,'공휴일·기념일 표시',h('small',{text:'설날·추석·대체공휴일, 어버이날 등 (2026~2028년)'})),hsw),
       h('div',{class:'sec',text:'일정 '+D.annivs.length}),
@@ -2200,7 +2201,7 @@ function importData(o){
     for(const k in d.hnote){if(!isDate(k)||++n>20000)continue;const v=d.hnote[k];if(!v||typeof v!=='object')continue;const o={};
       for(const id in v){if(ids.has(id)){const t=cleanStr(v[id],40).trim();if(t)o[id]=t}}if(Object.keys(o).length)out.hnote[k]=o}}
   const S=d.settings||{};
-  out.settings.alarm=S.alarm===true;out.settings.theme=['auto','light','dark'].includes(S.theme)?S.theme:'auto';out.settings.font=[1,1.15,1.3].includes(S.font)?S.font:1;out.settings.time=isTime(S.time)?S.time:'08:00';out.settings.hol=S.hol!==false;out.settings.early=S.early===true;out.settings.late=S.late===true;out.settings.palV=2;out.settings.remind=[-1,0,10,30,60].includes(S.remind)?S.remind:10;out.settings.hourly=S.hourly===true;out.settings.habDaily=S.habDaily===true;out.settings.tips=Array.isArray(S.tips)?[...new Set(S.tips.filter(x=>['dadd','tline','htab'].includes(x)))]:[];out.settings.hFrom=Number.isInteger(S.hFrom)&&S.hFrom>=0&&S.hFrom<24?S.hFrom:9;out.settings.hTo=Number.isInteger(S.hTo)&&S.hTo>=0&&S.hTo<24?S.hTo:22;
+  out.settings.alarm=S.alarm===true;out.settings.theme=['auto','light','dark'].includes(S.theme)&&!(S.theme==='auto'&&!S.thLight)?S.theme:'light';out.settings.thLight=true;/* 기본 밝게(12/21), 예전 기본 auto는 한 번만 밝게 */out.settings.font=[1,1.15,1.3].includes(S.font)?S.font:1;out.settings.time=isTime(S.time)?S.time:'08:00';out.settings.hol=S.hol!==false;out.settings.early=S.early===true;out.settings.late=S.late===true;out.settings.palV=2;out.settings.remind=[-1,0,10,30,60].includes(S.remind)?S.remind:10;out.settings.hourly=S.hourly===true;out.settings.habDaily=S.habDaily===true;out.settings.tips=Array.isArray(S.tips)?[...new Set(S.tips.filter(x=>['dadd','tline','htab'].includes(x)))]:[];out.settings.hFrom=Number.isInteger(S.hFrom)&&S.hFrom>=0&&S.hFrom<24?S.hFrom:9;out.settings.hTo=Number.isInteger(S.hTo)&&S.hTo>=0&&S.hTo<24?S.hTo:22;
   if(Array.isArray(S.tags)&&S.tags.length){const seen=new Set();out.settings.tags=S.tags.slice(0,8).map((x,i)=>{let v=cleanStr(x,8).trim()||('카테고리'+(i+1)),q=2;const b=v.slice(0,7);while(seen.has(v))v=b+q++;seen.add(v);return v})}
   out.settings.tagColor=out.settings.tags.map((_,i)=>Array.isArray(S.tagColor)&&Number.isInteger(S.tagColor[i])&&S.tagColor[i]>=0&&S.tagColor[i]<8?S.tagColor[i]:i%8);
   if(S.palV!==2){const MAP=[4,3,1,6,5,2,3,7];out.settings.tagColor=out.settings.tagColor.map(o=>MAP[o])}
