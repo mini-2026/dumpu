@@ -67,7 +67,7 @@ let real=blank();
 let brokenSaved=false;
 try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&Array.isArray(v.tasks)){real=Object.assign(blank(),v);real.settings=Object.assign(blank().settings,{tagColor:undefined,palV:1},v.settings||{})}}catch(e){
 /* 화면 색 기본은 밝게(12/21): 예전 기본값 '폰 설정 따라'는 한 번만 밝게로 */
-if(real.settings.theme!=='light'&&real.settings.theme!=='dark'&&!(real.settings.theme==='auto'&&real.settings.thLight))real.settings.theme='light';real.settings.thLight=true;
+if(!real.settings.thLight2||!['auto','light','dark'].includes(real.settings.theme))real.settings.theme='light';real.settings.thLight=true;real.settings.thLight2=true;/* 12/21 저장된 화면 색을 한 번 밝게 */
   // 저장된 글을 읽지 못하면 덮어쓰기 전에 따로 옮겨 두고 한 번 알려 줘요
   try{const raw=localStorage.getItem(KEY);if(raw){localStorage.setItem(KEY+'.broken',raw);brokenSaved=true}}catch(e2){}}
 // 저장 데이터 일부가 망가져도 앱이 빈 화면이 되지 않게 모양 맞추기
@@ -2201,7 +2201,7 @@ function importData(o){
     for(const k in d.hnote){if(!isDate(k)||++n>20000)continue;const v=d.hnote[k];if(!v||typeof v!=='object')continue;const o={};
       for(const id in v){if(ids.has(id)){const t=cleanStr(v[id],40).trim();if(t)o[id]=t}}if(Object.keys(o).length)out.hnote[k]=o}}
   const S=d.settings||{};
-  out.settings.alarm=S.alarm===true;out.settings.theme=['auto','light','dark'].includes(S.theme)&&!(S.theme==='auto'&&!S.thLight)?S.theme:'light';out.settings.thLight=true;/* 기본 밝게(12/21), 예전 기본 auto는 한 번만 밝게 */out.settings.font=[1,1.15,1.3].includes(S.font)?S.font:1;out.settings.time=isTime(S.time)?S.time:'08:00';out.settings.hol=S.hol!==false;out.settings.early=S.early===true;out.settings.late=S.late===true;out.settings.palV=2;out.settings.remind=[-1,0,10,30,60].includes(S.remind)?S.remind:10;out.settings.hourly=S.hourly===true;out.settings.habDaily=S.habDaily===true;out.settings.tips=Array.isArray(S.tips)?[...new Set(S.tips.filter(x=>['dadd','tline','htab'].includes(x)))]:[];out.settings.hFrom=Number.isInteger(S.hFrom)&&S.hFrom>=0&&S.hFrom<24?S.hFrom:9;out.settings.hTo=Number.isInteger(S.hTo)&&S.hTo>=0&&S.hTo<24?S.hTo:22;
+  out.settings.alarm=S.alarm===true;out.settings.theme=['auto','light','dark'].includes(S.theme)&&S.thLight2?S.theme:'light';out.settings.thLight=true;out.settings.thLight2=true;/* 기본 밝게(12/21), 예전 기본 auto는 한 번만 밝게 */out.settings.font=[1,1.15,1.3].includes(S.font)?S.font:1;out.settings.time=isTime(S.time)?S.time:'08:00';out.settings.hol=S.hol!==false;out.settings.early=S.early===true;out.settings.late=S.late===true;out.settings.palV=2;out.settings.remind=[-1,0,10,30,60].includes(S.remind)?S.remind:10;out.settings.hourly=S.hourly===true;out.settings.habDaily=S.habDaily===true;out.settings.tips=Array.isArray(S.tips)?[...new Set(S.tips.filter(x=>['dadd','tline','htab'].includes(x)))]:[];out.settings.hFrom=Number.isInteger(S.hFrom)&&S.hFrom>=0&&S.hFrom<24?S.hFrom:9;out.settings.hTo=Number.isInteger(S.hTo)&&S.hTo>=0&&S.hTo<24?S.hTo:22;
   if(Array.isArray(S.tags)&&S.tags.length){const seen=new Set();out.settings.tags=S.tags.slice(0,8).map((x,i)=>{let v=cleanStr(x,8).trim()||('카테고리'+(i+1)),q=2;const b=v.slice(0,7);while(seen.has(v))v=b+q++;seen.add(v);return v})}
   out.settings.tagColor=out.settings.tags.map((_,i)=>Array.isArray(S.tagColor)&&Number.isInteger(S.tagColor[i])&&S.tagColor[i]>=0&&S.tagColor[i]<8?S.tagColor[i]:i%8);
   if(S.palV!==2){const MAP=[4,3,1,6,5,2,3,7];out.settings.tagColor=out.settings.tagColor.map(o=>MAP[o])}
