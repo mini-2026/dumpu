@@ -977,7 +977,7 @@ function vMonthly(){
     h('div',{style:'display:flex;justify-content:flex-end;flex-wrap:wrap;margin:2px 0 8px'},h('button',{type:'button',class:'imgbtn',text:'🖼 이번 달 돌아보기',on:{click:()=>monthImage()}}),h('button',{type:'button',class:'imgbtn',text:'🖼 '+st.y+'년 돌아보기',on:{click:()=>yearImage()}})),
     isThisMonth()?lateBox('month'):null,
     box,
-    ts.length?null:emptyBox('아직 이번 달 할 일이 없어요. 위 칸에 "25일 관리비"처럼 적으면 그 날에 들어가요.'),
+    ts.length?null:emptyBox('아직 이번 달 할 일이 없어요. 위 칸에 "25일 관리비"처럼 적으면 그 날에 들어가요.','write'),
     undone.length?h('div',{class:'list','data-list':'m'},undone.map(row)):null,
     done.length?[h('div',{class:'sec',text:'완료 '+done.length}),h('div',{class:'list'},done.map(row))]:null,
     dayItems?h('p',{class:'hint',style:'margin-top:12px',text:'📅 데일리에서 적은 하루 일정 '+dayItems+'개는 달력 날짜를 누르면 보여요.'}):null,
@@ -1008,7 +1008,7 @@ function vWeekly(){
     h('button',{type:'button',class:'linkbtn',text:'+ 여러 개·루틴으로 적기',on:{click:()=>multiAdd((st.week+1)+'주차 할 일 적기',{week:st.week},(st.week+1)+'주차에')}}),tagPicker(),
     isNow?lateBox('week'):null,strip,weekHabits(w,isNow),
     dayN?h('p',{class:'hint',text:'데일리 일정·루틴 '+dayN+'개는 위 요일 칸을 누르면 그 날에서 봐요.'}):null,
-    ts.length||dayN?null:emptyBox('아직 이 주 할 일이 없어요. 먼슬리 할 일 아래 주차 숫자를 누르거나, 위 칸에 바로 적어 주세요.'),
+    ts.length||dayN?null:emptyBox('아직 이 주 할 일이 없어요. 먼슬리 할 일 아래 주차 숫자를 누르거나, 위 칸에 바로 적어 주세요.','sort'),
     undone.length?[h('div',{class:'sec',text:'할 일 '+undone.length+' · 요일 칸으로 끌면 그 날로, 다른 할 일 위에 놓으면 순서 바꾸기'}),h('div',{class:'list','data-list':'w'},undone.map(row)),
       undone.length>1?h('button',{type:'button',class:'linkbtn',text:'☑ 여러 개 골라서 다른 날로 옮기기',on:{click:()=>moveSheet(w,undone)}}):null]:null,
     done.length?[h('div',{class:'sec',text:'완료 '+done.length}),h('div',{class:'list'},done.map(row))]:null,
@@ -1360,7 +1360,7 @@ function vHabit(){
     tbl.scrollLeft=st.hsx&&st.hsx.k===hk?st.hsx.x:(t0.slice(0,7)===hk?Math.max(0,(+t0.slice(8))*cw-tbl.clientWidth+cw*1.5):0);st.hsx={k:hk,x:tbl.scrollLeft};
     tbl.addEventListener('scroll',()=>{st.hsx={k:hk,x:tbl.scrollLeft}},{passive:true})},0);
   return [head('습관',H.length?'습관 '+H.length+'개':'매일 체크'),
-    H.length?tbl:h('div',{class:'empty'},h('div',{text:'아직 습관이 없어요. 아래 + 버튼을 눌러 "헬스장"처럼 적어 주세요.'}),!demo&&!real.habits.length?h('button',{type:'button',text:'예시로 둘러보기',on:{click:startDemo}}):null),
+    H.length?tbl:h('div',{class:'empty'},emptyPic('water'),h('div',{text:'아직 습관이 없어요. 아래 + 버튼을 눌러 "헬스장"처럼 적어 주세요.'}),!demo&&!real.habits.length?h('button',{type:'button',text:'예시로 둘러보기',on:{click:startDemo}}):null),
     H.length?tipP('htab','날짜 줄은 옆으로 밀어서 넘겨요. 칸을 누르면 체크, 길게 누르면 메모(벤치 60kg 등). 습관 이름을 누르면 아이콘·요일·목표·알림·쉬는 기간을 정해요. ≡를 끌면 순서가 바뀌어요.'):null,
     h('button',{type:'button',class:'fab','aria-label':'습관 추가',text:'+',on:{click:habitAddSheet}}),
     recentMemos.length?h('div',{class:'mlist'},h('b',{text:'최근 메모'}),recentMemos.slice(0,6).map(m=>h('button',{type:'button',class:'mrow',on:{click:()=>memoSheet(m.hb,m.d)}},h('span',{class:'md',text:md(m.d)}),h('span',{class:'tc'+(okTag(m.hb.tag)?colOf(m.hb.tag):'n'),text:(m.hb.icon||'♥')+' '+m.hb.name.slice(0,8)}),h('span',{class:'mt',text:m.t})))):null,
@@ -1505,7 +1505,8 @@ function head(title,sub){
     h('div',{class:'nav'},h('button',{type:'button','aria-label':st.tab==='weekly'?'지난주':'이전 달',text:'‹',on:{click:()=>st.tab==='weekly'?weekStep(-1):mv(-1)}}),h('button',{type:'button','aria-label':st.tab==='weekly'?'다음 주':'다음 달',text:'›',on:{click:()=>st.tab==='weekly'?weekStep(1):mv(1)}}),searchBtn(),gearBtn()));
 }
 function mv(k){st.m+=k;if(st.m<0){st.m=11;st.y--}if(st.m>11){st.m=0;st.y++}st.week=null;render()}
-function emptyBox(msg){return h('div',{class:'empty'},h('div',{text:msg}),!demo&&!real.tasks.length?h('button',{type:'button',text:'예시로 둘러보기',on:{click:startDemo}}):null)}
+const emptyPic=k=>(window.EMPTY_PICS||{})[k]?h('img',{class:'epic',src:window.EMPTY_PICS[k],alt:''}):null;
+function emptyBox(msg,pic){return h('div',{class:'empty'},emptyPic(pic),h('div',{text:msg}),!demo&&!real.tasks.length?h('button',{type:'button',text:'예시로 둘러보기',on:{click:startDemo}}):null)}
 
 function startDemo(){
   const t=todayS();const tm=mkOf(t);const ws=weeksOf(now.getFullYear(),now.getMonth());const wi=weekOfDay(t);const w=ws[wi];
