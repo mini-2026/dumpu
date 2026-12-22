@@ -19,6 +19,10 @@ const isDate=s=>{if(typeof s!=='string'||!/^\d{4}-\d\d-\d\d$/.test(s))return fal
 const isTime=s=>typeof s==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(s);
 const MOODS=['😆','😊','🙂','😐','😔','😢','😠','😴']; // 오늘 기분
 const MOOD_NAMES=['아주 좋음','좋음','괜찮음','보통','울적함','슬픔','화남','피곤함']; // 화면 읽기용 이름
+// 기분은 이모지로 저장하고(예전 기록·백업 그대로), 화면과 이미지에서만 그림으로 보여요
+const MOOD_IMGS=(window.MOOD_PICS||[]).map(u=>{const i=new Image();i.src=u;return i});
+function moodPic(m){const i=MOODS.indexOf(m);return h('img',{class:'mpic',src:(window.MOOD_PICS||[])[i]||'',alt:MOOD_NAMES[i]||''})}
+function moodDraw(g,m,x,y,size,tx){const im=MOOD_IMGS[MOODS.indexOf(m)],ok=im&&im.complete&&im.naturalWidth;if(ok)g.drawImage(im,x,y-size*.86,size,size);else g.fillText(m,x,y);g.fillText(tx,x+size+10,y);return size+10+g.measureText(tx).width}
 const blank=()=>({tasks:[],reps:[],annivs:[],aways:[],routines:[],logs:{},ents:{},diary:{},mood:{},habits:[],hchk:{},hnote:{},settings:{remind:10,alarm:false,time:'08:00',tags:['회사','집','약속'],tagColor:[4,2,0],hol:true,early:false,late:false,hourly:false,hFrom:9,hTo:22,palV:2,theme:'light',thLight:true}});
 
 // ── 공휴일 (한국천문연구원 월력요항·정부 발표 기준, 2026~2028)
@@ -517,8 +521,8 @@ function dayImage(d){
   const D=data(),S=D.settings,L=D.logs[d]||{};
   const ts=D.tasks.filter(t=>t.day===d),timed=ts.filter(t=>t.time).sort(byTime),untimed=ts.filter(t=>!t.time);
   let [h0,h1]=dayHours([d]);
-  const diary=(((D.mood||{})[d]?D.mood[d]+' ':'')+((D.diary||{})[d]||'')).slice(0,200).trim();
-  const W=1080,RH=56,top=220+(untimed.length?60+Math.ceil(untimed.length/2)*44:0),H=top+(h1-h0+1)*RH+190+(diary?110:0);
+  const dMood=(D.mood||{})[d],diary=((D.diary||{})[d]||'').slice(0,200).trim(),hasD=!!(dMood||diary),mw=dMood?52:0;
+  const W=1080,RH=56,top=220+(untimed.length?60+Math.ceil(untimed.length/2)*44:0),H=top+(h1-h0+1)*RH+190+(hasD?110:0);
   const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
   const C={bg:cssVar('--paper'),card:cssVar('--card'),ink:cssVar('--ink'),mu:cssVar('--muted'),line:cssVar('--line'),acc:cssVar('--cobalt')};
   const col=it=>it&&okTag(it.tag)?cssVar('--t'+colOf(it.tag)):C.mu;
@@ -549,9 +553,9 @@ function dayImage(d){
   const St=statsFor([d]);let sy=y+(h1-h0+1)*RH+60;
   g.fillStyle=C.ink;g.font='800 32px '+F;g.fillText('기록한 시간 '+hm(St.total)+(St.planned?'  ·  계획 '+St.did+'/'+St.planned+' ('+Math.round(St.did/St.planned*100)+'%)':''),60,sy);
   g.font='500 26px '+F;g.fillStyle=C.mu;g.fillText(St.items.slice(0,4).map(x=>x.text.slice(0,8)+' '+hm(x.min)).join('  ·  '),60,sy+46);
-  if(diary){g.fillStyle=C.ink;g.font='italic 600 30px '+F;
-    const lines=[];let cur='';for(const ch of '“'+diary+'”'){if(g.measureText(cur+ch).width>W-120){lines.push(cur);cur=ch}else cur+=ch}lines.push(cur);
-    lines.slice(0,2).forEach((l,i)=>g.fillText(l,60,sy+110+i*40))}
+  if(hasD){g.fillStyle=C.ink;if(dMood)moodDraw(g,dMood,60,sy+110,42,'');g.font='italic 600 30px '+F;
+    const lines=[];let cur='';for(const ch of diary?'“'+diary+'”':''){if(g.measureText(cur+ch).width>W-120-mw){lines.push(cur);cur=ch}else cur+=ch}lines.push(cur);
+    lines.slice(0,2).forEach((l,i)=>g.fillText(l,60+mw,sy+110+i*40))}
   g.textAlign='right';g.fillStyle=C.mu;g.font='500 26px '+F;g.fillText('덤푸',W-60,H-30);g.textAlign='left';
   showImage(c,md(d)+' 이미지',md(d)+' 타임라인 이미지','dumpu-'+d);
 }
@@ -633,11 +637,11 @@ function monthImage(){
       bar(330,y+8,520,Math.round(m/St.total*100),color);g.textAlign='right';g.fillText(hm(m),W-60,y+28);g.textAlign='left';y+=56}
     if(St.items.length){g.fillStyle=C.mu;g.font='500 26px '+F;g.fillText('많이 한 것: '+St.items.slice(0,3).map(x=>x.text.slice(0,8)+' '+hm(x.min)).join(' · '),60,y+24)}
     y+=84}
-  if(moodK.length){secT('이번 달 기분');g.fillStyle=C.ink;g.font='600 40px '+F;let x=60;for(const m of moodK){const tx=m+' '+mc[m]+'일';g.fillText(tx,x,y+36);x+=g.measureText(tx).width+40}y+=100}
+  if(moodK.length){secT('이번 달 기분');g.fillStyle=C.ink;g.font='600 40px '+F;let x=60;for(const m of moodK)x+=moodDraw(g,m,x,y+36,52,mc[m]+'일')+36;y+=100}
   if(diaries.length){secT('한 줄 일기');
     for(const d of diaries){g.fillStyle=C.acc;g.font='800 28px '+F;g.fillText(md(d),60,y+28);
-      g.fillStyle=C.ink;g.font='italic 500 28px '+F;let tx=((D.mood||{})[d]?D.mood[d]+' ':'')+D.diary[d];let line='';const lines=[];for(const ch of tx){if(g.measureText(line+ch).width>W-320){lines.push(line);line=ch}else line+=ch}lines.push(line);
-      lines.slice(0,2).forEach((l,i)=>g.fillText(l,240,y+28+i*36));y+=92}}
+      g.fillStyle=C.ink;g.font='italic 500 28px '+F;const dm=(D.mood||{})[d],mx=dm?50:0;if(dm)moodDraw(g,dm,240,y+28,40,'');const tx=D.diary[d];let line='';const lines=[];for(const ch of tx){if(g.measureText(line+ch).width>W-320-mx){lines.push(line);line=ch}else line+=ch}lines.push(line);
+      lines.slice(0,2).forEach((l,i)=>g.fillText(l,240+mx,y+28+i*36));y+=92}}
   g.fillStyle=C.mu;g.font='500 26px '+F;g.textAlign='right';g.fillText('덤푸',W-60,Ht-34);g.textAlign='left';
   showImage(c,(st.m+1)+'월 돌아보기',st.y+'년 '+(st.m+1)+'월 돌아보기 이미지','dumpu-'+mKey());
 }
@@ -685,7 +689,7 @@ function yearImage(){
       bar(330,y+8,520,Math.round(m/St.total*100),color);g.textAlign='right';g.fillText(hm(m),W-60,y+28);g.textAlign='left';y+=56}
     if(St.items.length){g.fillStyle=C.mu;g.font='500 26px '+F;g.fillText('많이 한 것: '+St.items.slice(0,3).map(x=>x.text.slice(0,8)+' '+hm(x.min)).join(' · '),60,y+24)}
     y+=84}
-  if(moodK.length){secT('올해 기분');g.fillStyle=C.ink;g.font='600 40px '+F;let x=60;for(const m of moodK){const tx=m+' '+mc[m]+'일';if(x+g.measureText(tx).width>W-60)break;g.fillText(tx,x,y+36);x+=g.measureText(tx).width+40}y+=100}
+  if(moodK.length){secT('올해 기분');g.fillStyle=C.ink;g.font='600 40px '+F;let x=60;for(const m of moodK){const tx=mc[m]+'일';if(x+62+g.measureText(tx).width>W-60)break;x+=moodDraw(g,m,x,y+36,52,tx)+28}y+=100}
   if(nDiary){secT('한 줄 일기');g.fillStyle=C.ink;g.font='800 40px '+F;g.fillText(nDiary+'일 남겼어요',60,y+30);y+=60}
   g.fillStyle=C.mu;g.font='500 26px '+F;g.textAlign='right';g.fillText('덤푸',W-60,Ht-34);g.textAlign='left';
   showImage(c,Y+'년 돌아보기',Y+'년 한 해 돌아보기 이미지','dumpu-'+Y);
@@ -760,16 +764,16 @@ function moodBox(){
   // 1년 기분 한눈에 (월 12줄 × 날짜)
   const y=st.y,grid=h('div',{class:'ypx','aria-label':y+'년 기분 한눈에'});
   for(let m=0;m<12;m++){const row=h('div',{class:'ypr'},h('span',{class:'ypm',text:(m+1)+''}));const last=new Date(y,m+1,0).getDate();
-    for(let d=1;d<=31;d++){const k=y+'-'+pad(m+1)+'-'+pad(d),v=M[k];row.append(h('i',{class:d>last?'x':v?'s'+MSCORE[v]:'',title:v?md(k)+' '+v:null}))}grid.append(row)}
+    for(let d=1;d<=31;d++){const k=y+'-'+pad(m+1)+'-'+pad(d),v=M[k];row.append(h('i',{class:d>last?'x':v?'s'+MSCORE[v]:'',title:v?md(k)+' '+MOOD_NAMES[MOODS.indexOf(v)]:null}))}grid.append(row)}
   return h('div',{class:'rbox'},h('b',{text:(st.m+1)+'월 기분'}),
-    mon.length?h('p',{class:'mcnt'},MOODS.filter(m=>cnt[m]).map(m=>h('span',{text:m+' '+cnt[m]+'일'}))):h('p',{class:'hint',style:'margin:4px 0',text:'이번 달은 아직 고른 기분이 없어요.'}),
+    mon.length?h('p',{class:'mcnt'},MOODS.filter(m=>cnt[m]).map(m=>h('span',null,moodPic(m),cnt[m]+'일'))):h('p',{class:'hint',style:'margin:4px 0',text:'이번 달은 아직 고른 기분이 없어요.'}),
     finds.length?finds.slice(0,3).map(f=>h('p',{class:'mfind'},h('b',{text:hbMark(f.hb)+' '+f.hb.name}),' 한 날은 기분 좋은 날이 '+f.pa+'%, 안 한 날은 '+f.pb+'%예요')):days.length>=14?h('p',{class:'hint',style:'margin:4px 0',text:'아직 기분과 크게 이어진 습관이 보이지 않아요. 더 쌓이면 알려 드려요.'}):h('p',{class:'hint',style:'margin:4px 0',text:'기분을 2주 넘게 고르면, 기분 좋은 날 어떤 습관을 했는지 알려 드려요.'}),
     h('div',{class:'sec',style:'margin-top:10px',text:y+'년 기분 한눈에'}),grid,
     h('p',{class:'ypl'},h('i',{class:'s5'}),'아주 좋음 ',h('i',{class:'s4'}),'좋음 ',h('i',{class:'s3'}),'보통 ',h('i',{class:'s2'}),'안 좋음 ',h('i',{class:'s1'}),'힘듦'))}
 // 오늘 기분 (한 줄 일기 위)
 function moodRow(d){const D=data();D.mood=D.mood||{};const cur=D.mood[d];
-  return h('div',{class:'moods',role:'group','aria-label':(d===todayS()?'오늘':md(d))+' 기분'},MOODS.map((m,i)=>h('button',{type:'button',class:'mood'+(cur===m?' on':''),'aria-pressed':cur===m?'true':'false','aria-label':MOOD_NAMES[i],title:MOOD_NAMES[i],text:m,
-    on:{click:()=>{if(cur===m)delete D.mood[d];else D.mood[d]=m;save();render()}}})))}
+  return h('div',{class:'moods',role:'group','aria-label':(d===todayS()?'오늘':md(d))+' 기분'},MOODS.map((m,i)=>h('button',{type:'button',class:'mood'+(cur===m?' on':''),'aria-pressed':cur===m?'true':'false','aria-label':MOOD_NAMES[i],title:MOOD_NAMES[i],
+    on:{click:()=>{if(cur===m)delete D.mood[d];else D.mood[d]=m;save();render()}}},moodPic(m))))}
 // 한 줄 일기
 function diaryBox(d){
   const ta=h('textarea',{id:'diary',rows:'2',maxlength:'200',class:'diary',placeholder:d===todayS()?'오늘 어땠나요? 한 줄로 남겨요':'이날 어땠나요? 한 줄로 남겨요','aria-label':(d===todayS()?'오늘':md(d))+'의 한 줄'});
@@ -875,7 +879,7 @@ function showPop(d){
     hid?h('p',{class:'pop-e',text:'✈️ 여행 중이라 루틴 '+hid+'개는 쉬어요'}):null,
     list.length?h('p',{class:'pop-e',text:'길게 눌러 다른 날짜로 끌어요'}):null,
     list.length>4?h('p',{class:'pop-e',text:'+'+(list.length-4)+'개 더'}):null,
-    (data().diary||{})[d]||(data().mood||{})[d]?h('p',{class:'pop-d',text:((data().mood||{})[d]?data().mood[d]+' ':'')+((data().diary||{})[d]?'“'+data().diary[d].slice(0,40)+'”':'')}):null,
+    (data().diary||{})[d]||(data().mood||{})[d]?h('p',{class:'pop-d'},(data().mood||{})[d]?moodPic(data().mood[d]):null,(data().diary||{})[d]?'“'+data().diary[d].slice(0,40)+'”':''):null,
     h('div',{class:'pop-a'},
       h('button',{type:'button',text:'+ 할 일',on:{click:e=>{e.stopPropagation();closePop();quickAdd(d)}}}),
       h('button',{type:'button',text:'+ 일정',on:{click:e=>{e.stopPropagation();closePop();annivSheet(d)}}}),
