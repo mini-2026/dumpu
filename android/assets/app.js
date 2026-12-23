@@ -1590,7 +1590,7 @@ function showLeaveNote() {
   var n = document.createElement('div'); n.className = 'leave-note'; n.setAttribute('role', 'status');
   var t = document.createElement('span'); t.textContent = '닫으면서 저장했어요'; n.appendChild(t);
   var b = document.createElement('button'); b.type = 'button'; b.textContent = '다시 묻기';
-  b.onclick = function () { try { localStorage.removeItem('leave-auto-save'); } catch (e) { /* 무시 */ } t.textContent = '다음부터 다시 물어볼게요'; b.remove(); setTimeout(function () { n.remove(); }, 1800); };
+  b.onclick = function () { try { localStorage.removeItem('leave-auto-save:dumpu'); } catch (e) { /* 무시 */ } t.textContent = '다음부터 다시 물어볼게요'; b.remove(); setTimeout(function () { n.remove(); }, 1800); };
   n.appendChild(b); document.body.appendChild(n);
   setTimeout(function () { if (n.parentNode) n.remove(); }, 5000);
 }
@@ -1605,7 +1605,7 @@ function askLeave(box, doClose) {
   var marked = cands.filter(function (b) { return b.hasAttribute('data-save'); }); if (marked.length === 1) cands = marked;
   var save = cands.length === 1 ? cands[0] : null; // 큰 저장 버튼이 딱 하나일 때만 (헷갈리면 묻지 않고 닫아요)
   if (!save) { doClose(); return; } // 저장 버튼이 없는 창(설정 등)은 바로 저장되니 묻지 않아요
-  var auto = false; try { auto = localStorage.getItem('leave-auto-save') === '1'; } catch (e) { /* 무시 */ }
+  var auto = false; try { auto = localStorage.getItem('leave-auto-save:dumpu') === '1'; } catch (e) { /* 무시 */ }
   if (auto) { save.click(); leaveNote(box); return; } // '다음부터 묻지 않고 저장'을 고른 경우
   var w = document.createElement('div'); w.className = 'leave-ask'; w.setAttribute('role', 'alertdialog');
   var p = document.createElement('p'); p.textContent = '적은 내용이 있어요. 저장할까요?'; w.appendChild(p);
@@ -1615,7 +1615,7 @@ function askLeave(box, doClose) {
   add('저장 안 함', 'la-drop', doClose);
   add('저장', 'la-save', function () { save.click(); });
   var never = document.createElement('button'); never.type = 'button'; never.className = 'la-never'; never.textContent = '다음부터 묻지 않고 바로 저장';
-  never.onclick = function (e) { e.stopPropagation(); try { localStorage.setItem('leave-auto-save', '1'); } catch (er) { /* 무시 */ } w.remove(); save.click(); leaveNote(box); };
+  never.onclick = function (e) { e.stopPropagation(); try { localStorage.setItem('leave-auto-save:dumpu', '1'); } catch (er) { /* 무시 */ } w.remove(); save.click(); leaveNote(box); };
   w.appendChild(never);
   box.appendChild(w);
   try { w.scrollIntoView({ block: 'end' }); row.lastChild.focus({ preventScroll: true }); } catch (e) { /* 무시 */ }
