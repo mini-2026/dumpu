@@ -1531,7 +1531,7 @@ window.APP_VIEW={sizes:[[1,'보통'],[1.15,'크게'],[1.3,'아주 크게']],get:
 function applyTheme(){const th=real.settings.theme,r=document.documentElement;if(th==='light'||th==='dark')r.dataset.theme=th;else delete r.dataset.theme;
   const dark=th==='dark'||(th!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark?'#12151F':'#FBFAF6'}
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(e){}
-function applyFont(){applyTheme();const z=data().settings.font||1,r=document.documentElement;r.style.zoom=z===1?'':String(z);
+function applyFont(){applyTheme();const z=data().settings.font||1,r=document.documentElement;r.style.zoom=z===1?'':String(z);r.style.setProperty('--vz',z===1?'1':String(1/z));
   const vw=Math.min(window.innerWidth||9999,(window.screen&&screen.width)||9999);r.classList.toggle('nz',vw/z<=380)}
 // 숨은 동작(길게 누르기 등)을 탭마다 처음 한 번만 알려 주기 · '알겠어요'를 누르면 다시 안 보여요
 const TIPS={monthly:'할 일을 누르면 완료, 길게 누르면 고치기·지우기예요. 길게 누른 채 달력 날짜로 끌면 그 날로 옮겨져요. 날짜를 누르고 "+ 일정"으로 약속이나 여행도 바로 넣어요.',
