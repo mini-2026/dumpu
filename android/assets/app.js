@@ -2114,7 +2114,7 @@ function backupCode(plain,v){if(!v)return Promise.resolve(plain);if(!pwCheck(v))
 // 백업 파일 저장 (앱은 저장 위치 고르기, 웹은 다운로드)
 function backupFile(c,locked,onDone){
   const fname='dumpu-backup-'+todayS()+'.json';
-  window.__bkDone=(ok,why)=>{if(ok){onDone&&onDone();toast((locked?'잠근 ':'')+'백업 파일을 저장했어요. 새 폰에서는 "백업 불러오기"로 넣으면 돼요')}else if(why!=='cancel')toast('백업 파일을 저장하지 못했어요. 다시 해 주세요')};
+  window.__bkDone=(ok,why)=>{if(ok){window.__bakMark&&window.__bakMark();onDone&&onDone();toast((locked?'잠근 ':'')+'백업 파일을 저장했어요. 새 폰에서는 "백업 불러오기"로 넣으면 돼요')}else if(why!=='cancel')toast('백업 파일을 저장하지 못했어요. 다시 해 주세요')};
   if(B&&B.backupSave){B.backupSave(fname,c);return}
   try{const url=URL.createObjectURL(new Blob([c],{type:'application/json'}));const a=h('a',{href:url,download:fname});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
     onDone&&onDone();toast((locked?'잠근 ':'')+'백업 파일을 저장했어요 (다운로드 폴더)')}catch(e){toast('이 브라우저에서는 파일로 저장이 안 돼요. "다른 방법"의 글로 복사하기를 써 주세요')}}
