@@ -433,7 +433,7 @@ body.painting{-webkit-user-select:none;user-select:none}
 .nz .ht-r{grid-template-columns:72px repeat(var(--n),minmax(26px,1fr)) 30px;gap:2px}.nz .ht{overflow-x:auto}.nz .ht-d{font-size:9px;line-height:1.1}.nz .ht-d b{font-size:12px;display:block}
 .toast,.hint,.sec,button{word-break:keep-all;overflow-wrap:anywhere}
 .nz .ht-r>:first-child{position:sticky;left:0;background:var(--paper);z-index:1}
-.sheet{position:relative}.shx{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;font-size:24px;line-height:1;color:var(--muted);background:transparent;z-index:2}.sheet>h3{padding-right:40px}
+.sheet{position:relative}.shx{position:absolute;top:6px;right:6px;width:48px;height:48px;border-radius:50%;font-size:24px;line-height:1;color:var(--muted);background:transparent;z-index:2}.sheet>h3{padding-right:40px}
 
 /* v2.14: 달력 넘침 막기, 글자 줄바꿈, 누르기 쉬운 버튼(44px), 잘 보이는 시간표, 백업 파일 */
 body{word-break:keep-all;overflow-wrap:anywhere}
