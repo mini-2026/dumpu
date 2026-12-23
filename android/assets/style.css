@@ -493,11 +493,7 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 .demo .demo-x{min-height:44px;padding:0 10px;margin:-8px -6px -8px 0}
 /* 달력 칸 습관: 2개까지, 3개부터 1개 + "+N" */
 .rt.more{font-size:10px;letter-spacing:-.3px}
-/* 버전 표시: 아래 탭 줄 왼쪽 칸 (글자를 키워도 안내 글을 가리지 않게) */
-.bar{align-items:stretch}
-.bar .in{flex:1 1 auto;min-width:0}
-.ver,.ver.new{position:static;flex:none;align-self:stretch;width:46px;min-height:44px;height:auto;border:none;border-right:1px solid var(--line);border-radius:0;background:var(--card);padding:0;display:flex;align-items:center;justify-content:center;font-size:11px}
-.ver::after{content:none}
+/* 버전 표시: 아래 탭 줄 위 왼쪽 (자리는 공통 블록에서 정함) */
 /* 정보 창 업데이트 내용 글씨 크게 */
 .note{font-size:15px}.note b{font-size:13px}
 /* v2.17 루틴·기념일 */
@@ -567,7 +563,6 @@ button.lab.big.tap{font-size:12px}
 .ht-c::before{content:"";position:absolute;left:-1px;right:-1px;top:50%;height:48px;transform:translateY(-50%)}
 .ht-head .ht-s{white-space:normal;line-height:1.1;font-size:12px;text-align:center}
 .weeks{flex-wrap:wrap;overflow:visible}
-.ver,.ver.new{width:52px;min-height:48px;font-size:14px}
 .chip::after{content:"";position:absolute;left:0;right:0;top:50%;height:48px;transform:translateY(-50%)}
 .upbar{display:block;height:8px;margin-top:8px;border-radius:999px;background:var(--line);overflow:hidden}.upbar i{display:block;height:100%;border-radius:inherit;background:var(--cobalt);transition:width .2s}.sheet .btn:disabled{opacity:.6}
 
@@ -600,6 +595,7 @@ button.lab.big.tap{font-size:12px}
 .ver{display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;height:26px!important;min-height:26px!important;width:auto!important;min-width:0!important;padding:0 10px!important;border:0!important;border-radius:999px!important;background:#FFFFFF!important;color:#6B6F76!important;box-shadow:inset 0 0 0 1.5px #D9DCE1!important;font:700 12px/1 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif!important;letter-spacing:0!important;text-decoration:none!important;text-shadow:none!important;opacity:1!important;position:relative!important;align-self:center!important;margin:0 4px 0 8px!important;top:auto!important;bottom:auto!important;left:auto!important}
 .ver.new{background:#FFE58A!important;color:#7A4F00!important;box-shadow:inset 0 0 0 1.5px #F5B400!important}
 .ver::after{content:"";position:absolute;inset:-11px -8px}
+.ver{position:fixed!important;left:calc(8px + env(safe-area-inset-left,0px))!important;right:auto!important;top:auto!important;bottom:calc(76px + env(safe-area-inset-bottom,0px))!important;z-index:21!important;margin:0!important;align-self:auto!important}
 /* 정보 창 — 모든 앱·게임 같은 카드 묶음(12/13). 아래 앱 CSS를 덮어써요 */
 .ai-sheet{--ai-bg:#F4F5F7;--ai-card:#FFFFFF;--ai-ink:#1C2128;--ai-ink2:#5B6472;--ai-line:#E4E7EB;--ai-btn:#EEF0F3}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ai-sheet{--ai-bg:#1B1F27;--ai-card:#242A35;--ai-ink:#EDEFF3;--ai-ink2:#A9B1BE;--ai-line:#343B48;--ai-btn:#323947}}:root[data-theme="dark"] .ai-sheet{--ai-bg:#1B1F27;--ai-card:#242A35;--ai-ink:#EDEFF3;--ai-ink2:#A9B1BE;--ai-line:#343B48;--ai-btn:#323947}
 .ai-sheet{background:var(--ai-bg)!important;color:var(--ai-ink)!important;border:0!important;border-radius:24px 24px 0 0!important;box-shadow:0 -8px 30px rgba(0,0,0,.18)!important;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif!important;font-size:15px!important;line-height:1.55!important;word-break:keep-all}
