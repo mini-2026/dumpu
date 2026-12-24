@@ -523,6 +523,11 @@ button.lab.big.tap{font-size:12px}
 .rt-nt input{width:18px;height:18px;margin:0}
 .rt-auto{margin-left:6px;font-size:11px;font-weight:600;color:var(--cobalt);border:1px solid var(--cobalt);border-radius:999px;padding:1px 7px;vertical-align:middle}
 .sheet > details > summary{color:var(--cobalt);cursor:pointer;padding:10px 2px;font-weight:600;min-height:44px}
+/* 지난 업데이트 접기 — 누르는 곳 48px, 화살표 표시 (모든 앱·게임 같게) */
+.sheet details>summary{list-style:none;display:flex;align-items:center;min-height:48px}
+.sheet details>summary::-webkit-details-marker{display:none}
+.sheet details>summary::after{content:"\25BE";margin-left:6px}
+.sheet details[open]>summary::after{content:"\25B4"}
 .memo-line{font-size:13px;color:var(--muted);padding:2px 4px 4px 4px;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
 .sheet textarea{width:100%;box-sizing:border-box;margin:8px 0;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);resize:vertical}
 .lpick{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;cursor:pointer;min-height:48px}

@@ -16,6 +16,12 @@
 
 .field public d:Ljava/lang/String;
 
+# 다른 앱에서 공유 받은 글
+.field public f:Ljava/lang/String;
+
+# 다른 앱에서 공유 받은 글
+.field public f:Ljava/lang/String;
+
 
 # direct methods
 .method public constructor <init>()V
@@ -87,6 +93,49 @@
 
     .line 10
     :cond_0
+    const-string v1, "share"
+
+    invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_share_no
+
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    const-string v2, "(window.__openShare&&(window.__openShare("
+
+    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    iget-object v2, p0, Lio/github/dlsdml99create/dumpu/MainActivity;->f:Ljava/lang/String;
+
+    invoke-static {v2}, Lorg/json/JSONObject;->quote(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    const-string v2, "),true))?\'1\':\'0\'"
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    iget-object v1, p0, Lio/github/dlsdml99create/dumpu/MainActivity;->a:Landroid/webkit/WebView;
+
+    new-instance v2, Lh/i;
+
+    const/4 v3, 0x1
+
+    invoke-direct {v2, p0, v3}, Lh/i;-><init>(Lio/github/dlsdml99create/dumpu/MainActivity;I)V
+
+    invoke-virtual {v1, v0, v2}, Landroid/webkit/WebView;->evaluateJavascript(Ljava/lang/String;Landroid/webkit/ValueCallback;)V
+
+    return-void
+
+    :cond_share_no
     const-string v1, "habit"
 
     .line 11
@@ -684,6 +733,38 @@
     :goto_1
     iput-object v0, p0, Lio/github/dlsdml99create/dumpu/MainActivity;->b:Ljava/lang/String;
 
+    invoke-virtual {p0}, Landroid/app/Activity;->getIntent()Landroid/content/Intent;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Landroid/content/Intent;->getAction()Ljava/lang/String;
+
+    move-result-object v1
+
+    const-string v2, "android.intent.action.SEND"
+
+    invoke-virtual {v2, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_share_end
+
+    const-string v1, "android.intent.extra.TEXT"
+
+    invoke-virtual {v0, v1}, Landroid/content/Intent;->getStringExtra(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_share_end
+
+    iput-object v0, p0, Lio/github/dlsdml99create/dumpu/MainActivity;->f:Ljava/lang/String;
+
+    const-string v0, "share"
+
+    iput-object v0, p0, Lio/github/dlsdml99create/dumpu/MainActivity;->b:Ljava/lang/String;
+
+    :cond_share_end
+
     .line 187
     .line 188
     if-eqz p1, :cond_3
@@ -760,14 +841,42 @@
 .end method
 
 .method public final onNewIntent(Landroid/content/Intent;)V
-    .locals 1
+    .locals 2
 
     .line 1
     invoke-super {p0, p1}, Landroid/app/Activity;->onNewIntent(Landroid/content/Intent;)V
 
-    .line 2
-    .line 3
-    .line 4
+    invoke-virtual {p1}, Landroid/content/Intent;->getAction()Ljava/lang/String;
+
+    move-result-object v0
+
+    const-string v1, "android.intent.action.SEND"
+
+    invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_share_end
+
+    const-string v0, "android.intent.extra.TEXT"
+
+    invoke-virtual {p1, v0}, Landroid/content/Intent;->getStringExtra(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_share_end
+
+    iput-object v0, p0, Lio/github/dlsdml99create/dumpu/MainActivity;->f:Ljava/lang/String;
+
+    const-string v0, "share"
+
+    iput-object v0, p0, Lio/github/dlsdml99create/dumpu/MainActivity;->b:Ljava/lang/String;
+
+    invoke-virtual {p0}, Lio/github/dlsdml99create/dumpu/MainActivity;->b()V
+
+    return-void
+
+    :cond_share_end
     const-string v0, "open"
 
     .line 5

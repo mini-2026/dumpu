@@ -2290,6 +2290,25 @@ window.__onResume=onBack2App;
 document.addEventListener('focusin',e=>{if(e.target.closest('#app input,#app textarea'))document.body.classList.add('typing')});
 document.addEventListener('focusout',()=>document.body.classList.remove('typing'));
 window.__openHabit=function(){closePop();if(closeLayer)closeLayer();st.tab='habit';st.y=now.getFullYear();st.m=now.getMonth();st.hpage=null;render();return true};
+/* 다른 앱에서 글·링크를 공유하면 할 일로 담아요 (네이티브가 부름) */
+window.__openShare=function(t){
+  closePop();if(closeLayer)closeLayer();
+  const raw=String(t||'').replace(/\r/g,'').split('\n').map(x=>x.trim()).filter(Boolean);
+  if(!raw.length){toast('공유한 글이 비어 있어요');return true}
+  const cut=raw.length>20,txt=raw.slice(0,20).map(x=>x.slice(0,200)).join('\n');
+  const ta=h('textarea',{id:'shTxt',rows:'5',maxlength:'4000','aria-label':'공유한 글'});ta.value=txt;
+  function go(day){
+    const n=addTasks(ta.value,day?{month:mkOf(day),week:weekOfDay(day),day:day,src:'d'}:null);
+    if(n){close();render();toast(day?md(day)+'에 추가했어요':(st.m+1)+'월에 추가했어요')}
+  }
+  const close=sheet(h('h3',{text:'공유한 글 담기'}),
+    h('p',{class:'hint',text:'줄마다 할 일 하나로 담겨요. 필요 없는 줄은 지워 주세요.'+(cut?' 20줄까지만 가져왔어요.':'')}),
+    ta,
+    h('button',{class:'btn pri',type:'button',text:'이번 달에 담기',on:{click:()=>go(null)}}),
+    h('button',{class:'btn',type:'button',text:'오늘 할 일로',on:{click:()=>go(todayS())}}));
+  setTimeout(()=>ta.focus(),50);
+  return true;
+};
 window.__openDaily=function(){closePop();if(closeLayer)closeLayer();st.day=todayS();st.tab='daily';render();setTimeout(()=>{const n=document.querySelector('.tt-r.now');if(n)n.scrollIntoView({block:'center'})},50)};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')onBack2App()});
 })();
