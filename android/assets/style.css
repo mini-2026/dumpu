@@ -673,3 +673,8 @@ button.lab.big.tap{font-size:12px}
 .sheet .gkey{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px}
 .gkey span{display:inline-flex;align-items:center;gap:6px}
 .gkey i{width:10px;height:10px;border-radius:3px}
+/* 시작~끝 시간: 이어지는 시간 표시 */
+.tt-p .row .tm.rng{white-space:normal}
+.cell.pl{box-shadow:inset 0 -5px 0 var(--pc)}
+.tt-cont{border-left:3px solid var(--pc);padding:8px 0 8px 10px;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tt-cont.done{text-decoration:line-through}
