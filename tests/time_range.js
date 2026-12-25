@@ -14,7 +14,7 @@ let p=await open();
 await p.fill('#dAdd','내일 3~5시 회의');await p.press('#dAdd','Enter');let t=(await get(p))[0];const tm=new Date();tm.setDate(tm.getDate()+1);ok('내일 3~5시 회의',t.day===f(tm)&&t.time==='15:00'&&t.end==='17:00'&&t.text==='회의',t);
 await p.fill('#dAdd','3시부터 5시까지 회의');await p.press('#dAdd','Enter');t=(await get(p))[1];ok('3시부터 5시까지',t.day===t0&&t.end==='17:00'&&t.text==='회의',t);
 ok('10분 칸 12개에 줄',(await p.locator('.cell.pl').count())===12&&await p.locator('.cell[data-slot="90"]').evaluate(e=>e.classList.contains('pl')),await p.locator('.cell.pl').count());
-ok('이어지는 시간 표시',(await p.locator('.tt-cont').allInnerTexts()).join()==='↳ 회의');ok('시간 글자',(await p.locator('.row .tm').first().innerText())==='15:00~17:00');
+ok('이어지는 시간 표시',(await p.locator('.tt-cont').allInnerTexts()).join()==='↳ 회의');ok('+ 버튼이 칸 안에',await p.evaluate(()=>[...document.querySelectorAll('.tt-cont~.tl-add')].every(e=>e.getBoundingClientRect().bottom<=e.closest('.tt-r').getBoundingClientRect().bottom+1)));ok('시간 글자',(await p.locator('.row .tm').first().innerText())==='15:00~17:00');
 await p.reload();await p.waitForTimeout(400);ok('다시 열어도 유지',(await get(p))[1].end==='17:00');
 // 고치기
 await p.locator('nav.bar button',{hasText:'데일리'}).click();await edit(p,'회의');
