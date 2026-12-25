@@ -80,6 +80,7 @@ if(!Array.isArray(real.tasks))real.tasks=[];real.tasks=real.tasks.filter(t=>t&&t
 for(const t of real.tasks){if(t.day!=null&&!isDate(t.day))t.day=null;if(t.time!=null&&!isTime(t.time))t.time=null;
   if(typeof t.month!=='string'||!/^\d{4}-\d\d$/.test(t.month))t.month=t.day?t.day.slice(0,7):todayS().slice(0,7);
   if(t.week!=null&&!(Number.isInteger(t.week)&&t.week>=0&&t.week<6))t.week=null;
+  {const sb=cleanSubs(t.subs);if(sb)t.subs=sb;else delete t.subs}
   t.done=t.done===true;if(t.done){if(!isDate(t.doneAt))t.doneAt=t.day||todayS()}else t.doneAt=null}
 if(!Array.isArray(real.reps))real.reps=[];real.reps=real.reps.filter(r=>r&&typeof r==='object'&&typeof r.text==='string'&&['week','month','nthM'].includes(r.type));for(const r of real.reps){if(!isDate(r.start))r.start=todayS();if(!Array.isArray(r.skip))r.skip=[];if(r.time!=null&&!isTime(r.time))r.time=null}
 // 예전 버전 데이터 고치기: 매주 반복이 요일 하나였던 것 → 여러 요일
@@ -375,6 +376,16 @@ const awayHide=(t,d)=>{if(t.hab||!awayOf(d))return false;if(t.rt||t.rep||t.fromR
   return (data().routines||[]).some(r=>(r.items||[]).some(x=>x.text===t.text))};
 const isEvent=t=>!!t.time||(hasTag(t)&&/약속|일정/.test(tagName(t.tag)));
 const COLORS=['빨강','주황','노랑','초록','파랑','보라','분홍','회색'];
+// ── 하위 할 일: 할 일 하나를 나눠 적고 하나씩 체크 (t.subs=[{text,done}], 20개까지)
+const SUB_MAX=20;
+function cleanSubs(v){const a=(Array.isArray(v)?v:[]).filter(x=>x&&typeof x==='object').map(x=>({text:cleanStr(x.text,100).trim(),done:x.done===true})).filter(x=>x.text).slice(0,20);return a.length?a:undefined}
+const subFold=new Map(); // 접기·펴기 (끝낸 일은 접어서 시작)
+const subOpen=t=>subFold.has(t.id)?subFold.get(t.id):!t.done;
+function subTag(t){const n=t.subs.filter(x=>x.done).length,o=subOpen(t);
+  return h('button',{type:'button',class:'chip sub-n','aria-expanded':o?'true':'false','aria-label':'하위 할 일 '+t.subs.length+'개 중 '+n+'개 완료 · '+(o?'접기':'펴기'),text:n+'/'+t.subs.length+(o?' ▴':' ▾'),on:{click:e=>{e.stopPropagation();subFold.set(t.id,!o);rerender()}}})}
+function subList(t){return h('div',{class:'subs'},t.subs.map(x=>h('button',{type:'button',class:'sub'+(x.done?' on':''),'aria-pressed':x.done?'true':'false',on:{click:()=>{
+    x.done=!x.done;save();rerender();
+    if(x.done&&!t.done&&t.subs.every(y=>y.done))toast('하위 할 일을 모두 했어요',()=>{if(!t.done)toggle(t)},'완료')}}},h('i',{'aria-hidden':'true',text:x.done?'✓':''}),h('span',{text:x.text}))))}
 
 function taskRow(t,extra,opt){
   const tags=[];
@@ -386,7 +397,7 @@ function taskRow(t,extra,opt){
     h('div',{class:'top'},h('button',{class:'txt',type:'button','aria-pressed':t.done?'true':'false','aria-label':(t.time?t.time+' ':'')+t.text+(t.done?' (완료)':'')+' · 누르면 줄 긋기(완료), 다시 누르면 취소, 길게 누르면 고치기',on:{click:()=>toggle(t),contextmenu:e=>{e.preventDefault();if(DR.on||Date.now()<DR.until)return;editSheet(t)}}},
       t.time&&!(opt&&opt.noTime)?[h('span',{class:'tm',text:t.time}),' ']:null,t.text,t.rep?h('span',{class:'rp',text:'↻'}):null),tags,
       pickB?h('button',{type:'button',class:'brbtn'+(st.brush===t.id?' on':''),'aria-label':st.brush===t.id?t.text+' 칠하기 그만':ro(t.text)+' 10분 칸 칠하기','aria-pressed':st.brush===t.id?'true':'false',text:'🖌',on:{click:e=>{e.stopPropagation();st.brush=st.brush===t.id?null:t.id;render();if(st.brush)toast(ro('"'+t.text.slice(0,10)+'"')+' 칠해요 · 타임라인 칸을 누르거나 길게 누른 채 밀어요')}}}):null,
-      opt&&opt.timer&&!t.done?timerBtn(t):null),t.memo?h('div',{class:'memo-line',text:'📝 '+t.memo}):null,extra||null);
+      opt&&opt.timer&&!t.done?timerBtn(t):null,t.subs?subTag(t):null),t.memo?h('div',{class:'memo-line',text:'📝 '+t.memo}):null,t.subs&&subOpen(t)?subList(t):null,extra||null);
 }
 function timeChip(t){return h('button',{type:'button',class:'chip'+(t.time?' on':''),text:t.time?'⏰ '+t.time:'⏰ 시간',on:{click:()=>timeSheet(t)}})}
 function tagPicker(){
@@ -829,6 +840,42 @@ function actualBox(days,label){
     S.items.length?h('small',{text:'많이 한 것: '+S.items.slice(0,3).map(x=>x.text.slice(0,10)+' '+hm(x.min)).join(' · ')}):null);
 }
 
+// ── 통계: 최근 8주·6개월의 끝낸 할 일, 기록한 시간, 습관 달성률 막대그래프
+const statBtn=(mode,cls)=>h('button',{type:'button',class:cls||'imgbtn',text:'📊 통계',on:{click:()=>statSheet(mode)}});
+function statSpans(mode){const t0=todayS(),b=parse(t0),out=[];
+  for(let i=mode==='week'?7:5;i>=0;i--){
+    const a=mode==='week'?new Date(b.getFullYear(),b.getMonth(),b.getDate()-dowOf(t0)-7*i):new Date(b.getFullYear(),b.getMonth()-i,1);
+    const n=mode==='week'?7:new Date(a.getFullYear(),a.getMonth()+1,0).getDate(),days=[];
+    for(let k=0;k<n;k++)days.push(ymd(new Date(a.getFullYear(),a.getMonth(),a.getDate()+k)));
+    out.push({days,label:mode==='week'?(a.getMonth()+1)+'/'+a.getDate():(a.getMonth()+1)+'월'})}
+  return out}
+function statData(mode){
+  const D=data(),t0=todayS(),P=statSpans(mode),T=D.tasks.filter(t=>!t.rep),ids=new Set(D.tasks.map(t=>t.id)),first={};
+  for(const d of Object.keys(D.hchk||{}).sort())for(const id of D.hchk[d])if(!first[id])first[id]=d;
+  for(const p of P){const S=new Set(p.days),a=p.days[0];
+    const L=T.filter(t=>mode==='month'?(t.day||t.month).slice(0,7)===a.slice(0,7):t.day?S.has(t.day):t.week!=null?sameWeek(t,a):t.done&&S.has(t.doneAt));
+    p.all=L.length;p.done=L.filter(t=>t.done).length;
+    p.min=0;for(const d of p.days){const o=(D.logs||{})[d];for(const k in o)if(o[k]&&(o[k].startsWith('e:')?ents()[o[k].slice(2)]:ids.has(o[k])))p.min+=10}
+    // 습관: 만든 날(모르면 처음 체크한 날)부터, 습관마다 구한 달성률의 평균
+    const R=D.habits.map(x=>{const f=x.since||first[x.id];if(!f||x.arch&&!p.days.some(d=>habitDone(x,d)))return null;const r=habitRate(x,p.days.filter(d=>d<=t0&&d>=f));return r.of?r.pc:null}).filter(v=>v!=null);
+    p.hab=R.length?Math.round(R.reduce((x,y)=>x+y,0)/R.length):null}
+  return P}
+function statChart(P,name,sub,val,txt,max,all){
+  const top=max||Math.max(1,...P.map(p=>all?all(p):val(p)||0)),pc=v=>(v?Math.max(2,v/top*100):0)+'%';
+  return h('div',{class:'gbox'},h('b',{text:name}),h('small',{text:sub}),
+    h('div',{class:'gbars g'+P.length,role:'img','aria-label':name+': '+P.map(p=>p.label+' '+(val(p)==null?'기록 없음':txt(val(p)))).join(', ')},P.map((p,i)=>h('div',{class:'gcol'+(i===P.length-1?' now':'')},
+      h('div',{class:'gplot'},all?h('i',{class:'gall',style:'height:'+pc(all(p))}):null,h('i',{class:'gval',style:'height:'+pc(val(p))}),val(p)?h('span',{style:'bottom:'+pc(val(p)),text:txt(val(p))}):null),
+      h('em',{text:p.label})))))}
+function statSheet(mode){
+  const body=h('div');
+  const draw=()=>{const P=statData(mode),c=P[P.length-1],now=mode==='week'?'이번 주':'이번 달';
+    body.replaceChildren(...[h('div',{class:'chips'},[['week','주'],['month','월']].map(([k,l])=>h('button',{type:'button',class:'chip'+(mode===k?' on':''),'aria-pressed':mode===k?'true':'false',text:l==='주'?'최근 8주':'최근 6개월',on:{click:()=>{mode=k;draw()}}}))),
+      P.some(p=>p.all)?[statChart(P,'끝낸 할 일 (개)',c.all?now+' '+c.all+'개 중 '+c.done+'개 완료 · '+Math.round(c.done/c.all*100)+'%':now+' 할 일이 아직 없어요',p=>p.done,v=>String(v),0,p=>p.all),h('p',{class:'gkey'},h('span',null,h('i',{class:'gval'}),'끝낸 일'),h('span',null,h('i',{class:'gall'}),'적은 일 전체'),h('span',{text:'루틴은 빼고 세요'}))]:null,
+      P.some(p=>p.min)?statChart(P,'기록한 시간 (시간)',now+' '+hm(c.min),p=>p.min,v=>String(Math.round(v/6)/10)):null,
+      P.some(p=>p.hab!=null)?statChart(P,'습관 달성률 (%)',c.hab==null?now+' 기록이 아직 없어요':now+' 평균 '+c.hab+'%',p=>p.hab,v=>String(v),100):null,
+      P.some(p=>p.all||p.min||p.hab!=null)?null:h('p',{text:'아직 모인 기록이 없어요. 할 일을 끝내거나 타임라인을 칠하거나 습관을 체크하면 그래프로 보여 드려요.'})].flat().filter(Boolean))};
+  draw();sheet(h('h3',{text:'통계'}),body);
+}
 // ── 달력 (먼슬리 위쪽)
 function calGrid(){
   const ws=weeksOf(st.y,st.m);const t0=todayS();const all=data().tasks;
@@ -974,7 +1021,7 @@ function vMonthly(){
     pickT?h('div',{class:'pickbar'},h('span',null,'"',h('b',{text:pickT.text.slice(0,20)}),'" 언제 할까요? 달력에서 날짜를 눌러 주세요'),h('button',{type:'button',text:'취소',on:{click:()=>{st.pick=null;render()}}})):null,
     calGrid()),
     actualBox(weeksOf(st.y,st.m).flat().filter(x=>mkOf(x)===mKey()),'이번 달'),
-    h('div',{style:'display:flex;justify-content:flex-end;flex-wrap:wrap;margin:2px 0 8px'},h('button',{type:'button',class:'imgbtn',text:'🖼 이번 달 돌아보기',on:{click:()=>monthImage()}}),h('button',{type:'button',class:'imgbtn',text:'🖼 '+st.y+'년 돌아보기',on:{click:()=>yearImage()}})),
+    h('div',{style:'display:flex;justify-content:flex-end;flex-wrap:wrap;margin:2px 0 8px'},statBtn('month'),h('button',{type:'button',class:'imgbtn',text:'🖼 이번 달 돌아보기',on:{click:()=>monthImage()}}),h('button',{type:'button',class:'imgbtn',text:'🖼 '+st.y+'년 돌아보기',on:{click:()=>yearImage()}})),
     isThisMonth()?lateBox('month'):null,
     box,
     ts.length?null:emptyBox('아직 이번 달 할 일이 없어요. 위 칸에 "25일 관리비"처럼 적으면 그 날에 들어가요.','write'),
@@ -1013,7 +1060,7 @@ function vWeekly(){
       undone.length>1?h('button',{type:'button',class:'linkbtn',text:'☑ 여러 개 골라서 다른 날로 옮기기',on:{click:()=>moveSheet(w,undone)}}):null]:null,
     done.length?[h('div',{class:'sec',text:'완료 '+done.length}),h('div',{class:'list'},done.map(row))]:null,
     fromMonth.length?[h('div',{class:'sec'},'먼슬리에서 가져오기 '+fromMonth.length,fromMonth.length>1?h('button',{class:'chip',type:'button',style:'margin-left:8px',text:'모두 이번 주로',on:{click:()=>{const L=fromMonth.slice();L.forEach(t=>t.week=st.week);save();render();toast(L.length+'개를 이번 주로 옮겼어요',()=>{L.forEach(t=>t.week=null);save();render()})}}}):null),h('div',{class:'list'},fromMonth.map(t=>h('div',{class:'row'},h('div',{class:'top'},h('span',{class:'txt',text:t.text}),h('button',{class:'chip on',type:'button',text:'이번 주로',on:{click:()=>{t.week=st.week;save();render();toast('이번 주로 옮겼어요',()=>{t.week=null;save();render()})}}})))))]:null,
-    ts.length||dayN||w.some(x=>(data().logs||{})[x]&&Object.keys(data().logs[x]).length)?h('button',{type:'button',class:'imgbtn',style:'display:block;margin:8px 0 8px auto',text:'🖼 이번 주 이미지로 저장·공유',on:{click:()=>weekImage(w)}}):null,
+    ts.length||dayN||w.some(x=>(data().logs||{})[x]&&Object.keys(data().logs[x]).length)?h('div',{style:'display:flex;justify-content:flex-end;flex-wrap:wrap;margin:8px 0'},statBtn('week'),h('button',{type:'button',class:'imgbtn',text:'🖼 이번 주 이미지로 저장·공유',on:{click:()=>weekImage(w)}})):null,
     actualBox(w,'이번 주'),weekGrid(w)];
 }
 
@@ -1369,6 +1416,7 @@ function vHabit(){
       return h('div',{class:'rrow2'},h('div',{class:'rrow'},h('span',{class:'rn tc'+cls,text:(hb.icon?hb.icon+' ':'')+hb.name.slice(0,10)}),h('span',{class:'rbar'},h('i',{class:'c'+cls,style:'width:'+r.pc+'%'})),h('span',{class:'rp',text:r.pc+'%'+(streak>=2?' 🔥'+streak+(hb.goal?'주':''):'')})),
         h('small',{class:'rsub',text:(hb.goal?'주 '+hb.goal+'번 목표 · ':habitDays(hb)+' · ')+(hb.time?'⏰'+hb.time+' · ':'')+r.n+'번 했어요'+diffTxt(r.pc,pr)}))})):null,
     moodBox(),
+    H.length?statBtn('month','btn'):null,
     H.length?h('button',{type:'button',class:'btn',style:'margin:8px 0',text:'🖼 이번 달 돌아보기 이미지',on:{click:()=>monthImage()}}):null,
     ARCH.length?[h('div',{class:'sec',text:'보관한 습관 '+ARCH.length+' · 기록은 그대로 남아요'}),h('div',{class:'list'},ARCH.map(hb=>{const n=Object.values(D.hchk||{}).filter(a=>a.includes(hb.id)).length;
       return h('div',{class:'row'},h('div',{class:'top'},h('span',{class:'txt',text:(hb.icon?hb.icon+' ':'')+hb.name+' · '+n+'번 했어요'}),
@@ -1484,7 +1532,7 @@ function searchSheet(){
   const run=keep=>{if(!keep)lim=60;const q=inp.value.trim().toLowerCase();if(!q){out.replaceChildren(h('p',{class:'hint',style:'margin:8px 2px',text:'할 일·루틴·일정·습관·일기·타임라인에서 찾아요.'}));return}
     const W=q.split(/\s+/).filter(Boolean);const has=x=>{const v=String(x||'').toLowerCase();return W.every(w=>v.includes(w))}; /* 띄어 쓴 단어는 따로따로 찾기 (모두 들어간 것) */
     const R=[]; // 찾은 것은 모두 세고, 화면에는 60개씩만 그려요 (더 보기)
-    D.tasks.filter(t=>has((t.time||'')+' '+t.text+' '+(t.memo||''))).sort((a,b)=>(b.day||b.month||'')<(a.day||a.month||'')?-1:1).forEach(t=>R.push(()=>item((t.done?'✓ ':'')+(t.time?t.time+' ':'')+t.text,t.day?md(t.day)+' 할 일':(+t.month.slice(5))+'월'+(t.week!=null?' '+(t.week+1)+'주차':'')+' 할 일',()=>t.day?goDay(t.day):goMonth(t.month))));
+    D.tasks.filter(t=>has((t.time||'')+' '+t.text+' '+(t.memo||'')+(t.subs?' '+t.subs.map(x=>x.text).join(' '):''))).sort((a,b)=>(b.day||b.month||'')<(a.day||a.month||'')?-1:1).forEach(t=>R.push(()=>item((t.done?'✓ ':'')+(t.time?t.time+' ':'')+t.text,t.day?md(t.day)+' 할 일':(+t.month.slice(5))+'월'+(t.week!=null?' '+(t.week+1)+'주차':'')+' 할 일',()=>t.day?goDay(t.day):goMonth(t.month))));
     D.reps.filter(r=>has(r.text)).forEach(r=>R.push(()=>item('↻ '+r.text,'루틴 · '+repLabel(r),()=>{close();settingsSheet()})));
     D.annivs.filter(a=>has(a.name)).forEach(a=>R.push(()=>item('📌 '+a.name,'일정 · '+annivWhen(a),()=>{close();annivSheet(a.date,null,a)})));
     (D.habits||[]).filter(x=>!x.arch&&has(x.name)).forEach(x=>R.push(()=>item((x.icon?x.icon+' ':'♡ ')+x.name,'습관',()=>{st.tab='habit';close();window.scrollTo(0,0);render()})));
@@ -1514,7 +1562,7 @@ function startDemo(){
   const y=parse(t);y.setDate(y.getDate()-1);const ys=ymd(y);
   const lw=parse(t);lw.setDate(lw.getDate()-7);const lws=ymd(lw);
   demo=blank();
-  demo.tasks=[mk('병원 예약하기',{week:wi,day:t,time:'15:00',tag:1}),mk('팀 회의',{week:wi,day:t,time:'10:00',tag:0}),mk('보고서 초안',{week:wi,day:w[3],tag:0}),mk('택배 반품',{week:wi,done:true,doneAt:ys,tag:1}),
+  demo.tasks=[mk('병원 예약하기',{week:wi,day:t,time:'15:00',tag:1}),mk('팀 회의',{week:wi,day:t,time:'10:00',tag:0}),mk('보고서 초안',{week:wi,day:w[3],tag:0,subs:[{text:'자료 모으기',done:true},{text:'목차 쓰기',done:false}]}),mk('택배 반품',{week:wi,done:true,doneAt:ys,tag:1}),
     mk('엄마 생신 선물',{week:Math.min(wi+1,ws.length-1),tag:2}),mk('자동차 보험 갱신',{}),mk('친구 결혼식 답장',{month:mkOf(lws),week:weekOfDay(lws),day:lws,tag:2})];
   demo.habits=[{id:'h1',name:'[예시] 헬스장',tag:1},{id:'h2',name:'[예시] 영어 공부',tag:0}];demo.hchk={};demo.hchk[ys]=['h1','h2'];demo.hchk[t]=['h1'];
   const a=parse(t);a.setDate(a.getDate()+3);
@@ -1653,6 +1701,13 @@ function editSheet(t){
   const ti=h('input',{type:'time',id:'eTime'});ti.value=t.time||'';
   let tag=t.tag;
   const rep=t.rep?D.reps.find(r=>r.id===t.rep):null;
+  // 하위 할 일 칸: 적고 추가(엔터)하면 아래 칸이 비어 바로 이어서 적어요
+  const subs=(t.subs||[]).map(x=>({...x})),subBox=h('div',{class:'sub-ed'});
+  const subIn=h('input',{id:'eSub-'+t.id,maxlength:'100',placeholder:'예: 여권 챙기기','aria-label':'하위 할 일 적기',on:{keydown:e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();subAdd()}}}});
+  const drawSubs=()=>subBox.replaceChildren(...subs.map((x,i)=>{const f=h('input',{maxlength:'100','data-nodraft':'1','aria-label':'하위 할 일 '+(i+1),on:{input:()=>{x.text=f.value}}});f.value=x.text;
+    return h('div',{class:'sub-r'},f,h('button',{type:'button',class:'sub-x','aria-label':(x.text||'하위 할 일')+' 지우기',text:'×',on:{click:()=>{f.dispatchEvent(new Event('input',{bubbles:true}));subs.splice(i,1);drawSubs()}}}))}));
+  function subAdd(){const v=subIn.value.trim();if(!v)return true;if(subs.length>=SUB_MAX){toast('하위 할 일은 '+SUB_MAX+'개까지 넣을 수 있어요');return false}subs.push({text:v,done:false});subIn.value='';drawSubs();return true}
+  drawSubs();
   const tagRow=h('div',{class:'chips'});
   const drawTags=()=>tagRow.replaceChildren(...[null,...tagIdx()].map(i=>h('button',{type:'button',class:'chip'+(tag===i?' on':''),on:{click:()=>{tag=i;drawTags()}}},i==null?'없음':[h('i',{class:'c'+colOf(i)}),tagName(i)])));
   drawTags();
@@ -1662,6 +1717,8 @@ function editSheet(t){
     t.done?h('p',{text:md(t.doneAt)+'에 완료했어요'}):null,
     h('div',{class:'two'},h('label',null,h('span',{text:'날짜'}),di),h('label',null,h('span',{text:'시간'}),ti)),
     rep?h('p',{text:'날짜를 바꾸면 이번 것만 루틴에서 빠져요. 시간은 루틴 전체에 적용돼요.'}):null,
+    h('div',{class:'sec',text:'하위 할 일'}),subBox,h('div',{class:'sub-r'},subIn,h('button',{type:'button',class:'chip sub-add',text:'추가',on:{click:()=>{if(subAdd())subIn.focus()}}})),
+    rep?h('p',{text:'하위 할 일은 이번 것에만 들어가요.'}):null,
     h('div',{class:'sec',text:'카테고리'}),tagRow,
     h('div',{class:'sec',text:rep?'루틴 ↻ '+repLabel(rep):'루틴'}),picker.el,
     h('button',{class:'btn pri',type:'button',text:'저장',on:{click:()=>{
@@ -1669,6 +1726,7 @@ function editSheet(t){
       const nd=di.value&&isDate(di.value)?di.value:null,nt=ti.value&&isTime(ti.value)?ti.value:null;
       const rule=picker.get();
       if(rule&&rule.k==='week'&&!rule.dows.length){toast('루틴 요일을 골라 주세요');return}
+      if(!subAdd())return;{const sb=cleanSubs(subs);if(sb)t.subs=sb;else delete t.subs}
       t.text=v.slice(0,200);t.tag=tag;{const mm=memo.value.trim().slice(0,500);if(mm)t.memo=mm;else delete t.memo}
       if(nd!==t.day){
         if(rep)detach(t)
@@ -1685,10 +1743,10 @@ function editSheet(t){
         save();ensureRepeats(st.y,st.m);close();render();if(changed)toast('루틴을 바꿨어요 · '+repLabel(rep));return}
       if(!rep&&rule){
         const r=ruleToRep({id:uid(),text:t.text,tag,time:t.time||null,start:t.day||todayS(),skip:[]},rule);
-        D.reps.push(r);const keep=t.done,mm=t.memo;
+        D.reps.push(r);const keep=t.done,mm=t.memo,sb=t.subs;
         if(keep){if(t.day)r.skip=[t.day]}else D.tasks.splice(D.tasks.indexOf(t),1); // 완료한 일은 기록으로 남기고 반복만 새로 만들어요
         save();ensureRepeats(st.y,st.m);
-        if(mm&&!keep){const f=D.tasks.filter(x=>x.rep===r.id&&!x.done).sort((a,b)=>a.day<b.day?-1:1)[0];if(f){f.memo=mm;save()}} // 메모는 첫 반복 일정으로 옮겨요
+        if((mm||sb)&&!keep){const f=D.tasks.filter(x=>x.rep===r.id&&!x.done).sort((a,b)=>a.day<b.day?-1:1)[0];if(f){if(mm)f.memo=mm;if(sb)f.subs=sb;save()}} // 메모·하위 할 일은 첫 반복 일정으로 옮겨요
         close();render();toast(repLabel(r)+' 루틴으로 넣었어요'+(keep?' · 완료 기록은 그대로 뒀어요':''));return}
       save();close();render()}}}),
     t.day&&!rep?h('button',{class:'btn',type:'button',text:'📌 일정으로 바꾸기 (날짜 옆에 작게 표시)',on:{click:()=>{close();annivSheet(t.day,t)}}}):null,
@@ -1720,11 +1778,11 @@ function annivSheet(s,fromTask,edit){
     h('button',{class:'btn pri',type:'button',text:'저장',on:{click:()=>{const v=ni.value.trim().slice(0,12);if(!v){toast('이름을 적어 주세요');return}
       const r=picker.get();if(r&&r.k==='week'&&!r.dows.length){toast('요일을 골라 주세요');return}
       const rule=r||{k:'once'};
-      const D=data();
+      const D=data(),undo=fromTask?snapAll():null;
       if(edit){edit.name=v;edit.rule=rule;delete edit.yearly;delete edit.lunar}
       else D.annivs.push({id:uid(),name:v,date:s,rule});
       if(fromTask){const i=D.tasks.indexOf(fromTask);if(i>=0)D.tasks.splice(i,1)}
-      save();close();rerender();toast(v+' · '+ruleLabel(rule,edit?edit.date:s))}}}),
+      save();close();rerender();toast(v+' · '+ruleLabel(rule,edit?edit.date:s),undo)}}}),
     edit?h('button',{class:'btn del',type:'button',text:'이 일정 지우기',on:{click:()=>{close();delAnniv(edit)}}}):null);
   if(!fromTask&&!edit)setTimeout(()=>ni.focus(),50);
 }
@@ -2159,7 +2217,7 @@ function importData(o){
     out.tasks.push({id:t.id,text,tag:Number.isInteger(t.tag)&&t.tag>=0&&t.tag<8?t.tag:null,rep:okId(t.rep)?t.rep:null,
       month:typeof t.month==='string'&&/^\d{4}-\d\d$/.test(t.month)?t.month:mkOf(todayS()),week:Number.isInteger(t.week)&&t.week>=0&&t.week<6?t.week:null,
       day:isDate(t.day)?t.day:null,time:isTime(t.time)?t.time:null,done:t.done===true,doneAt:t.done===true?(isDate(t.doneAt)?t.doneAt:(isDate(t.day)?t.day:todayS())):null,
-      ord:Number.isFinite(t.ord)?t.ord:undefined,src:['d','m','w'].includes(t.src)?t.src:undefined,fromRep:okId(t.fromRep)?t.fromRep:undefined,rt:okId(t.rt)?t.rt:undefined,autoDone:t.autoDone===true&&t.done===true?true:undefined,memo:cleanStr(t.memo,500).trim()||undefined,hab:okId(t.hab)?t.hab:undefined})}
+      ord:Number.isFinite(t.ord)?t.ord:undefined,src:['d','m','w'].includes(t.src)?t.src:undefined,fromRep:okId(t.fromRep)?t.fromRep:undefined,rt:okId(t.rt)?t.rt:undefined,autoDone:t.autoDone===true&&t.done===true?true:undefined,memo:cleanStr(t.memo,500).trim()||undefined,subs:cleanSubs(t.subs),hab:okId(t.hab)?t.hab:undefined})}
   for(const r of (Array.isArray(d.reps)?d.reps:[]).slice(0,500)){if(!r||!okId(r.id))continue;
     const text=cleanStr(r.text,200).trim();if(!text||(r.type!=='week'&&r.type!=='month'&&r.type!=='nthM'))continue;
     const dows=Array.isArray(r.dows)?[...new Set(r.dows.filter(x=>Number.isInteger(x)&&x>=0&&x<7))]:Number.isInteger(r.dow)&&r.dow>=0&&r.dow<7?[r.dow]:[]; // 옛 버전: 요일 하나(dow)
