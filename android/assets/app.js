@@ -317,7 +317,7 @@ function splitTime(line){
   else if((ap==='오전'||ap==='밤'||ap==='저녁'||ap==='새벽')&&hh===12)hh=0;
   else if((ap==='낮'||ap==='점심')&&hh>=1&&hh<=6)hh+=12; // "점심 1시" → 13시, "새벽 3시" → 3시
   else if(!ap&&m[3]==null&&hh>=1&&hh<=6){hh+=12;guess=true} // "3시 병원" → 오후 3시
-  else if(!ap&&hh>=5&&hh<12&&/저녁|밤|야식|회식|퇴근|술|모임|약속|픽업|하원|학원/.test(m[5]))hh+=12; // "7시 저녁 약속" → 19시
+  else if(!ap&&hh>=5&&hh<12&&(hh<9?/저녁|밤|야식|회식|퇴근|술|모임|약속|픽업|하원|학원/:/저녁|밤/).test(m[5]))hh+=12; // "7시 저녁 약속" → 19시. 9~11시는 '저녁'·'밤'이라고 적었을 때만
   if(hh>23||mm>59)return {text:line,time:null,bad:true};
   return {text:m[5].trim(),time:pad(hh)+':'+pad(mm),guess:guess?(hh-12):0};
 }
