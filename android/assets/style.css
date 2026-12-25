@@ -645,3 +645,31 @@ button.lab.big.tap{font-size:12px}
 .mood .mpic{width:50px;height:50px;margin:0}
 @media (min-width:600px){.moods{grid-template-columns:repeat(8,1fr)}}
 .empty .epic{display:block;width:140px;height:128px;object-fit:contain;margin:-8px auto 10px}
+/* 하위 할 일 */
+.subs{display:flex;flex-direction:column;padding-left:2px}
+.sub{display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 0;text-align:left;font-size:14px;color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.sub i{flex:none;width:20px;height:20px;border-radius:6px;border:1.5px solid var(--muted);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;font-weight:800;color:var(--paper)}
+.sub.on i{background:var(--cobalt);border-color:var(--cobalt)}
+.sub span{min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+.sub.on span{color:var(--muted);text-decoration:line-through}
+.chip.sub-n{flex:none;white-space:nowrap}
+.chip.sub-n::after{content:"";position:absolute;inset:-9px -4px}
+.sub-r{display:flex;align-items:center;gap:6px;margin:6px 0}
+.sheet .sub-r input{flex:1 1 0;min-width:0;width:auto;margin:0;min-height:48px}
+.sub-x{flex:none;width:48px;height:48px;font-size:20px;color:var(--muted)}
+.sheet .chip.sub-add{flex:none;min-height:48px;padding:0 16px;font-size:14px;color:var(--cobalt);font-weight:700}
+/* 통계 그래프 */
+.gbox{margin:14px 0 4px;container-type:inline-size}
+@container (max-width:280px){.g8 .gcol:nth-child(odd) em{visibility:hidden}} /* 좁으면 날짜는 한 칸 건너 */
+.gbox>b{display:block;font-size:15px}.gbox>small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.gbars{display:flex;gap:4px;margin-top:8px}
+.gcol{flex:1 1 0;min-width:0;text-align:center}
+.gplot{position:relative;height:112px;border-bottom:1px solid var(--line);margin-top:18px}
+.gplot i{position:absolute;bottom:0;left:50%;width:min(24px,70%);transform:translateX(-50%);border-radius:4px 4px 0 0}
+.gval{background:var(--cobalt)}.gall{background:var(--line)}
+.gplot span{position:absolute;left:0;right:0;font-size:12px;line-height:16px;color:var(--ink);font-variant-numeric:tabular-nums}
+.gcol em{display:flex;justify-content:center;font-style:normal;font-size:11px;color:var(--muted);margin-top:4px;white-space:nowrap}
+.gcol.now em{color:var(--ink);font-weight:800}
+.sheet .gkey{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px}
+.gkey span{display:inline-flex;align-items:center;gap:6px}
+.gkey i{width:10px;height:10px;border-radius:3px}
