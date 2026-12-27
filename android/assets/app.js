@@ -1471,7 +1471,7 @@ function delHabit(hb,after){
       for(const d in D.hchk){D.hchk[d]=D.hchk[d].filter(x=>x!==hb.id);if(!D.hchk[d].length)delete D.hchk[d]}
       for(const d in D.hnote){delete D.hnote[d][hb.id];if(!Object.keys(D.hnote[d]).length)delete D.hnote[d]}
       save();close();render();toast('지웠어요',u)}}}),
-    h('button',{class:'btn',type:'button',text:'취소',on:{click:()=>{close();if(after)after()}}}));
+    h('button',{class:'btn pri',type:'button',text:'돌아가기',on:{click:()=>{close();if(after)after()}}}));
 }
 // 습관 칸 메모 (길게 누르기): 적으면 그 날 한 것으로 체크
 function memoSheet(hb,d){
@@ -1833,7 +1833,7 @@ function annivToTask(a,d){
 function delAnniv(a){
   const close=sheet(h('h3',{text:a.name}),h('p',{text:annivWhen(a)+' 일정을 지울까요?'}),
     h('button',{class:'btn del',type:'button',text:'지우기',on:{click:()=>{const L=data().annivs,i=L.indexOf(a);if(i<0){close();return}L.splice(i,1);save();close();render();toast('지웠어요',()=>{data().annivs.splice(Math.min(i,data().annivs.length),0,a);save();render()})}}}),
-    h('button',{class:'btn',type:'button',text:'그대로 두기',on:{click:()=>close()}}));
+    h('button',{class:'btn pri',type:'button',text:'돌아가기',on:{click:()=>close()}}));
 }
 
 // 저장 공간: 이 폰에 저장된 기록 크기 (약 5MB까지 저장돼요). 80%가 넘으면 노란 글씨로 알려요
@@ -1905,7 +1905,7 @@ function delTag(i,redraw){
     if(st.addTag===i)st.addTag=null;else if(st.addTag!=null&&st.addTag>i)st.addTag--;save();render();settingsSheet();toast('"'+name+'" 카테고리를 지웠어요',()=>{u();if(document.querySelector('#layer .sheet'))settingsSheet()})};
   if(!n){ok();return}
   sheet(h('h3',{text:name+' 지우기'}),h('p',{text:'이 카테고리인 할 일 '+n+'개는 지워지지 않고 "없음"이 돼요.'}),
-    h('button',{class:'btn del',type:'button',text:'카테고리 지우기',on:{click:ok}}),h('button',{class:'btn',type:'button',text:'그대로 두기',on:{click:()=>settingsSheet()}}));
+    h('button',{class:'btn del',type:'button',text:'카테고리 지우기',on:{click:ok}}),h('button',{class:'btn pri',type:'button',text:'돌아가기',on:{click:()=>settingsSheet()}}));
 }
 // ── 끌어서 옮기기
 // 할 일: 길게 누른 채 끌기 → 달력·요일 칸(날짜), 타임라인(시간), 다른 할 일(순서). 그냥 길게 누르면 고치기.
@@ -2330,7 +2330,7 @@ function importSheet(pre){
   function confirmImp(out){
       const c2=sheet(h('h3',{text:'정말 바꿀까요?'}),h('p',{text:'백업 내용('+cntTxt(out)+')으로 바뀌어요. 지금 이 폰의 기록('+cntTxt(real)+')은 지워져요. 바꾸기 전에 지금 기록을 백업 파일로 저장해 두면 안전해요.'}),
         h('button',{class:'btn del',type:'button',text:'바꾸기',on:{click:()=>{const prev=real;demo=null;real=out;save();c2();render();toast('백업을 불러왔어요',()=>{real=prev;save();render();toast('원래 기록으로 돌아왔어요')})}}}),
-        h('button',{class:'btn',type:'button',text:'취소',on:{click:()=>c2()}}))}
+        h('button',{class:'btn pri',type:'button',text:'돌아가기',on:{click:()=>c2()}}))}
 }
 
 // 옆으로 밀기: 먼슬리는 달, 위클리는 주, 데일리는 날
