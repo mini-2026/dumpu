@@ -1,5 +1,4 @@
 (function(){
-const APP='덤푸';
 const B=window.Bridge&&window.Bridge.isApp&&window.Bridge.isApp()?window.Bridge:null; // 안드로이드 앱일 때만
 const KEY='dumpu.v1';
 const DOW=['월','화','수','목','금','토','일'];
@@ -900,7 +899,6 @@ function statSheet(mode){
 // ── 달력 (먼슬리 위쪽)
 function calGrid(){
   const ws=weeksOf(st.y,st.m);const t0=todayS();const all=data().tasks;
-  const repTexts=new Set(data().reps.map(r=>r.text));
   const grid=h('div',{class:'cal'+(st.pick?' picking':'')},DOW.map((x,i)=>h('div',{class:'dow'+(i===6?' sun':i===5?' sat':''),text:x})));
   const H=data().habits,HC=data().hchk||{};
   ws.flat().forEach(d=>{const dt=parse(d);const out=dt.getMonth()!==st.m;
@@ -1119,7 +1117,6 @@ function vDaily(){
   const doneHere=data().tasks.filter(t=>t.done&&t.doneAt===d&&t.day!==d);
   const inp=h('input',{id:'dAdd',placeholder:'예: 3시 병원, 3~5시 회의',maxlength:'200',on:{keydown:e=>{if(e.key==='Enter'&&!e.isComposing)go()}}});
   function go(){const n=addTasks(inp.value,{week:wi,day:d,month:mkOf(d),src:'d'});if(n){inp.value='';render();toast('추가했어요')}}
-  const shift=k=>{const x=parse(d);x.setDate(x.getDate()+k);st.day=ymd(x);render()};
   const wFirst=weeksOf(dt.getFullYear(),dt.getMonth())[wi][0];
   const fromWeek=data().tasks.filter(t=>!t.day&&!t.done&&t.week!=null&&(t.month===mkOf(d)?t.week===wi:sameWeek(t,wFirst))); // 11월 6주차 = 12월 1주차처럼 달이 걸친 주도 같은 주로
   // 10분 플래너: 왼쪽 계획(그 시간 할 일) | 시간 | 오른쪽 10분 칸 6개(실제로 한 시간, 손가락으로 칠하기)
@@ -1153,7 +1150,6 @@ function vDaily(){
   if(S.early||S.late)tt.append(h('button',{type:'button',class:'tt-more',text:'기본 시간(6~22시)만 보기',on:{click:()=>{S.early=false;S.late=false;save();render()}}}));
   // 칠하기: 직접 쓰기(기본) / 할 일 / 카테고리
   const bTask=st.brush&&st.brush!=='erase'&&!st.brush.startsWith('cat:')&&!st.brush.startsWith('q:')?ts.find(t=>t.id===st.brush):null;
-  const bchip=(val,label,cls)=>h('button',{type:'button',class:'chip'+(st.brush===val?' on':''),on:{click:()=>{st.brush=st.brush===val?null:val;st.anc=null;render()}}},cls?h('i',{class:cls}):null,label);
   // 칠하기 색은 할 일 옆 🖌로만 골라요 (위 카테고리와 겹치는 줄은 없앴어요) · 칠하는 중일 때만 그만두기 버튼
   const brush=bTask||st.brush==='erase'?h('div',{class:'brush'},h('button',{type:'button',class:'chip on',on:{click:()=>{st.brush=null;st.anc=null;render()}}},
     bTask?[h('i',{class:hasTag(bTask)?'c'+colOf(bTask.tag):'cn'}),'▶ '+bTask.text.slice(0,10)+' 칠하는 중 · 그만']:'🧽 지우는 중 · 그만')):null;
