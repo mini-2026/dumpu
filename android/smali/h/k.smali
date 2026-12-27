@@ -569,3 +569,31 @@
     .line 29
     return p1
 .end method
+
+# 화면이 꺼진 사이 휴대폰이 앱 화면만 정리하면: 죽은 화면을 치우고 앱을 다시 띄운다 (앱이 꺼지지 않게)
+.method public onRenderProcessGone(Landroid/webkit/WebView;Landroid/webkit/RenderProcessGoneDetail;)Z
+    .locals 2
+
+    invoke-virtual {p1}, Landroid/webkit/WebView;->getParent()Landroid/view/ViewParent;
+
+    move-result-object v0
+
+    instance-of v1, v0, Landroid/view/ViewGroup;
+
+    if-eqz v1, :cond_0
+
+    check-cast v0, Landroid/view/ViewGroup;
+
+    invoke-virtual {v0, p1}, Landroid/view/ViewGroup;->removeView(Landroid/view/View;)V
+
+    :cond_0
+    invoke-virtual {p1}, Landroid/webkit/WebView;->destroy()V
+
+    iget-object v0, p0, Lh/k;->a:Lio/github/dlsdml99create/dumpu/MainActivity;
+
+    invoke-virtual {v0}, Landroid/app/Activity;->recreate()V
+
+    const/4 v0, 0x1
+
+    return v0
+.end method

@@ -777,6 +777,10 @@
     .line 192
     invoke-virtual {v0, p1}, Landroid/webkit/WebView;->restoreState(Landroid/os/Bundle;)Landroid/webkit/WebBackForwardList;
 
+    move-result-object v0
+
+    if-eqz v0, :cond_3
+
     .line 193
     .line 194
     .line 195
