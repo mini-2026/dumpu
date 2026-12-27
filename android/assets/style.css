@@ -544,6 +544,7 @@ button.lab.big.tap{font-size:12px}
 /* 탭마다 처음 한 번 보이는 도움말 */
 .tipbar{display:flex;gap:10px;align-items:flex-start;margin:8px 0 10px;padding:10px 12px;border-radius:12px;background:var(--card);border:1.5px dashed var(--muted);font-size:13px;line-height:1.45;word-break:keep-all}
 .tipbar span{flex:1}
+.nz .tipbar{flex-wrap:wrap}.nz .tipbar span{flex:1 1 100%}.nz .tipbar .chip{margin-left:auto}
 .tipbar .chip{flex:none;min-height:44px;padding:0 14px;font-size:14px}
 
 /* 적은 내용이 있을 때 닫기 전에 묻기 */
