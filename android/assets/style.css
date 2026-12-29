@@ -724,7 +724,26 @@ button.lab.big.tap{font-size:12px}
 .ht-nb,.nz .ht-nb{position:relative;min-width:24px}.ht-nb::after{content:"";position:absolute;inset:-9px -4px}
 .mrow{min-height:44px}
 /* 고치기 창이 길어도 저장은 늘 보이게 */
-.sheet .btn.pri[data-save]{position:sticky;bottom:0;z-index:1;box-shadow:0 0 0 6px var(--card)}
-.sheet .btn.pri[data-save]{box-shadow:0 0 0 6px var(--card),0 18px 0 6px var(--card)}
+.sheet .btn.pri[data-save],.sheet .btn.pri.stick{position:sticky;bottom:0;z-index:1;box-shadow:0 0 0 6px var(--card)}
+.sheet .btn.pri[data-save],.sheet .btn.pri.stick{box-shadow:0 0 0 6px var(--card),0 18px 0 6px var(--card)}
 .dsum{align-items:center}
 .wrap .btn{min-height:44px}
+/* 계획과 실제 */
+.pv{padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.pv b{display:block;font-size:15px;overflow-wrap:anywhere}.pv small{display:block;color:var(--muted);font-size:13px}.pv>span{color:var(--muted)}
+.pvb{position:relative;height:20px;margin:6px 0 4px;border-radius:4px;background:var(--soft);overflow:hidden}
+.pvb i{position:absolute;min-width:3px;border-radius:3px}.pvb .pvp{top:2px;height:6px}.pvb .pva{top:10px;height:8px}
+.pvp{background:var(--muted);opacity:.55}.pva{background:var(--cobalt)}.pva.cn{background:var(--cobalt)}
+.pvr .gkey{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;margin:8px 0}
+/* 오늘 고르기 */
+.pick-box .tip-x{position:static;transform:none;flex:none;width:44px;height:44px;margin:-8px -8px -8px 0;font-size:20px;color:var(--muted)}
+.nz .pick-box{flex-wrap:nowrap}.nz .pick-box span{flex:1 1 0}
+/* 1년 달력 */
+.yr-h{display:flex;align-items:center;justify-content:center;gap:12px}.yr-h b{font-size:18px;font-variant-numeric:tabular-nums}.yr-h button{width:48px;height:48px;font-size:22px;color:var(--ink)}
+.yr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px;margin:8px 0}
+.yr-m{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;text-align:left;padding:0;color:var(--ink)}.yr-m>span:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:4px;flex-wrap:wrap;margin-bottom:4px}
+.yr-m b{font-size:13px}.yr-m small{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.yr-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.yr-g i{aspect-ratio:1;border-radius:2px;position:relative}
+.yr-g i,.yr-k i{background:var(--line);position:relative;overflow:hidden}.yr-g i::before,.yr-k i::before{content:"";position:absolute;inset:0;background:var(--cobalt);opacity:0}
+.yr .l1::before,.yr-k .l1::before{opacity:.3}.yr .l2::before,.yr-k .l2::before{opacity:.5}.yr .l3::before,.yr-k .l3::before{opacity:.75}.yr .l4::before,.yr-k .l4::before{opacity:1}
+.yr-g .now{outline:2px solid var(--ink);overflow:visible}
+.moods{min-width:0;max-width:100%}.moods>*{min-width:0}.nz .moods{grid-template-columns:repeat(4,minmax(0,1fr))}
