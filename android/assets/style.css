@@ -699,3 +699,11 @@ button.lab.big.tap{font-size:12px}
 .tmbar:not(.focus) button.ok{background:var(--paper)}
 /* 백업 알림이 떠 있으면 위쪽 되돌리기 알림은 그 아래에 */
 #bak-host~.toast.top{top:calc(env(safe-area-inset-top,0px) + 120px)}
+/* 적으면서 미리 보기 · 할 일 옆 ⋯ · 하루 마무리 */
+.peek{margin:-2px 4px 8px;font-size:13px;font-weight:700;color:var(--cobalt);overflow-wrap:anywhere}
+.peek:empty{display:none}
+.morebtn{flex:none;width:30px;height:30px;border-radius:50%;font-size:18px;font-weight:800;line-height:1;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;margin-left:auto;position:relative}
+.morebtn::after{content:"";position:absolute;inset:-9px}
+.brbtn~.morebtn,.tmgo~.morebtn{margin-left:6px}.brbtn~.morebtn::after,.tmgo~.morebtn::after{left:-3px}
+.wrapl .set{display:block}.wrapl .set>span{display:block}.wrapl .chips{padding-left:0;margin:8px 0 0;display:flex!important}
+.wrapl .chip{min-height:44px}
