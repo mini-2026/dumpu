@@ -707,3 +707,24 @@ button.lab.big.tap{font-size:12px}
 .brbtn~.morebtn,.tmgo~.morebtn{margin-left:6px}.brbtn~.morebtn::after,.tmgo~.morebtn::after{left:-3px}
 .wrapl .set{display:block}.wrapl .set>span{display:block}.wrapl .chips{padding-left:0;margin:8px 0 0;display:flex!important}
 .wrapl .chip{min-height:44px}
+/* 누르는 곳 넓히기: 보이는 모양은 그대로 */
+.go{min-height:44px}
+.late-box .go{min-height:32px;position:relative}
+.late-box .go::after{content:"";position:absolute;inset:-8px -4px}
+.row .txt{padding:11px 0;margin:-9px 0}
+.tt-p .row .txt{padding:6px 0;margin:-4px 0}
+.pop-r{padding-top:0;padding-bottom:0}.pop-t{padding:9px 0}
+.pop-a button{min-height:44px}
+.pop-h button.lab.tap{min-height:40px;min-width:40px}
+.dsum button.lab.tap{min-height:36px;min-width:44px;padding:4px 10px}
+.sw::before,.dot::after{content:"";position:absolute;inset:-11px -4px}
+.dot{position:relative}
+.widget .wr{padding:0;min-height:40px}.widget .wr button{min-height:40px}
+.widget .wr .ck{position:relative;min-height:0}.widget .wr .ck::after{content:"";position:absolute;inset:-11px -8px}
+.ht-nb,.nz .ht-nb{position:relative;min-width:24px}.ht-nb::after{content:"";position:absolute;inset:-9px -4px}
+.mrow{min-height:44px}
+/* 고치기 창이 길어도 저장은 늘 보이게 */
+.sheet .btn.pri[data-save]{position:sticky;bottom:0;z-index:1;box-shadow:0 0 0 6px var(--card)}
+.sheet .btn.pri[data-save]{box-shadow:0 0 0 6px var(--card),0 18px 0 6px var(--card)}
+.dsum{align-items:center}
+.wrap .btn{min-height:44px}
