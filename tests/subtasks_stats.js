@@ -11,7 +11,7 @@ function seed(){const D=new Date(),day=k=>{const x=new Date(D);x.setDate(x.getDa
   return {tasks,reps:[],annivs:[],logs,ents:{},habits:[{id:'h1',name:'독서',tag:null,since:day(169)}],hchk,settings:{tags:['회사','집','약속'],palV:2,theme:'light',thLight:true,thLight2:true}}}
 (async()=>{const b=await chromium.launch();const errs=[];
 const open=async(o={})=>{const c=await b.newContext({viewport:{width:o.w||360,height:780},deviceScaleFactor:SHOT?2:1,colorScheme:o.dark?'dark':'light'});const p=await c.newPage();p.setDefaultTimeout(5000);p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error'&&/Content Security/.test(m.text()))errs.push(m.text())});
-  await p.goto(URL);await p.waitForTimeout(300);
+  await p.goto(URL);await p.evaluate(()=>{const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);localStorage.setItem('dumpu_monNudge',d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))}); /* 월~수에 뜨는 지난주 정리 창은 끄고 */ await p.waitForTimeout(300);
   if(o.data){const key=await p.evaluate(()=>Object.keys(localStorage).find(k=>/^dumpu/.test(k)&&(localStorage[k]||'').includes('"tasks"'))||'');const k=key||o.key;await p.evaluate(([k,v])=>localStorage.setItem(k,v),[k,JSON.stringify(o.data)]);await p.reload();await p.waitForTimeout(400)}
   return p};
 const tab=(p,t)=>p.locator('nav.bar button',{hasText:t}).click();

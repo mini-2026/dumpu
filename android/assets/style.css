@@ -689,3 +689,21 @@ button.lab.big.tap{font-size:12px}
 .tt-cont.done{text-decoration:line-through}
 /* 아이폰은 입력칸 글씨가 16px보다 작으면 화면을 확대해서 막는다 */
 @supports (-webkit-touch-callout:none){input,select,textarea{font-size:max(16px,1em)!important}}
+/* 가로 화면·작은 폰+큰 글씨: 고정 달력이 할 일을 가리지 않게 같이 스크롤 */
+.low .mtop{position:relative;top:auto}
+.pop.free::after{display:none}
+.is-dragging .ver{pointer-events:none}
+.nz .late-box{flex-wrap:wrap}.nz .late-box span{flex:1 1 100%}
+.fab,.tmbar:not(.focus),.hbar .lb.hck,.ht-c.on.cn{color:var(--paper)}
+.tmbar:not(.focus) button:not(.ok){color:inherit}
+.tmbar:not(.focus) button.ok{background:var(--paper)}
+/* 백업 알림이 떠 있으면 위쪽 되돌리기 알림은 그 아래에 */
+#bak-host~.toast.top{top:calc(env(safe-area-inset-top,0px) + 120px)}
+/* 적으면서 미리 보기 · 할 일 옆 ⋯ · 하루 마무리 */
+.peek{margin:-2px 4px 8px;font-size:13px;font-weight:700;color:var(--cobalt);overflow-wrap:anywhere}
+.peek:empty{display:none}
+.morebtn{flex:none;width:30px;height:30px;border-radius:50%;font-size:18px;font-weight:800;line-height:1;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;margin-left:auto;position:relative}
+.morebtn::after{content:"";position:absolute;inset:-9px}
+.brbtn~.morebtn,.tmgo~.morebtn{margin-left:6px}.brbtn~.morebtn::after,.tmgo~.morebtn::after{left:-3px}
+.wrapl .set{display:block}.wrapl .set>span{display:block}.wrapl .chips{padding-left:0;margin:8px 0 0;display:flex!important}
+.wrapl .chip{min-height:44px}
