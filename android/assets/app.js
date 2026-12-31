@@ -1,3 +1,5 @@
+/* 이미지로 저장할 때도 우리 글꼴이 쓰이게 미리 불러와요 */
+try{['400 16px NotoKR','700 16px NotoKR','16px AppSym','16px AppEmoji'].forEach(function(f){document.fonts.load(f).catch(function(){})})}catch(e){}
 (function(){
 const B=window.Bridge&&window.Bridge.isApp&&window.Bridge.isApp()?window.Bridge:null; // 안드로이드 앱일 때만
 const KEY='dumpu.v1';
@@ -630,7 +632,7 @@ function dayImage(d){
   const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
   const C={bg:cssVar('--paper'),card:cssVar('--card'),ink:cssVar('--ink'),mu:cssVar('--muted'),line:cssVar('--line'),acc:cssVar('--cobalt')};
   const col=it=>it&&okTag(it.tag)?cssVar('--t'+colOf(it.tag)):C.mu;
-  const F='system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+  const F='NotoKR,NotoKRx,AppSym,AppEmoji,system-ui,sans-serif';
   g.fillStyle=C.bg;g.fillRect(0,0,W,H);
   const dt=parse(d);
   g.fillStyle=C.acc;g.font='800 120px '+F;g.fillText(String(dt.getDate()),60,150);
@@ -666,7 +668,7 @@ function dayImage(d){
 }
 // 이번 주 그림: 요일마다 할 일 · 끝낸 수 · 기록한 시간
 function weekImage(w){
-  const D=data(),F='system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif',W=1080;
+  const D=data(),F='NotoKR,NotoKRx,AppSym,AppEmoji,system-ui,sans-serif',W=1080;
   const per=w.map(d=>D.tasks.filter(t=>t.day===d).sort(byTime));
   const undated=D.tasks.filter(t=>!t.day&&t.week!=null&&(t.month===mKey()?t.week===st.week:sameWeek(t,w[0])));
   const rowsOf=a=>Math.max(1,Math.min(a.length,6));
@@ -714,7 +716,7 @@ function monthImage(){
   const diaries=days.filter(d=>D.diary&&D.diary[d]).slice(-8);
   const mc={};days.forEach(d=>{const m=(D.mood||{})[d];if(m)mc[m]=(mc[m]||0)+1});const moodK=MOODS.filter(m=>mc[m]);
   const catKeys=Object.keys(St.cats).sort((a,b)=>St.cats[b]-St.cats[a]).slice(0,6);
-  const W=1080,F='system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+  const W=1080,F='NotoKR,NotoKRx,AppSym,AppEmoji,system-ui,sans-serif';
     const Ht=300+(H.length?120+H.length*(96)+40:0)+(mt.length?150:0)+(St.total?140+catKeys.length*56:0)+(diaries.length?110+diaries.length*92:0)+(moodK.length?150:0)+90;
   const c=document.createElement('canvas');c.width=W;c.height=Ht;const g=c.getContext('2d');
   const C={bg:cssVar('--paper'),card:cssVar('--card'),ink:cssVar('--ink'),mu:cssVar('--muted'),line:cssVar('--line'),acc:cssVar('--cobalt')};
@@ -765,7 +767,7 @@ function yearImage(){
   const mc={};upto.forEach(d=>{const m=(D.mood||{})[d];if(m)mc[m]=(mc[m]||0)+1});const moodK=MOODS.filter(m=>mc[m]);
   const nDiary=upto.filter(d=>D.diary&&D.diary[d]).length;
   if(!done&&!H.length&&!St.total&&!moodK.length&&!nDiary){toast(Y+'년 기록이 아직 없어요. 할 일을 끝내거나 습관을 체크하면 모여요');return}
-  const W=1080,F='system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+  const W=1080,F='NotoKR,NotoKRx,AppSym,AppEmoji,system-ui,sans-serif';
   const Ht=300+(yt.length?150+300:0)+(H.length?80+H.length*80+20:0)+(St.total?140+catKeys.length*56:0)+(moodK.length?150:0)+(nDiary?110:0)+90;
   const c=document.createElement('canvas');c.width=W;c.height=Ht;const g=c.getContext('2d');
   const C={bg:cssVar('--paper'),ink:cssVar('--ink'),mu:cssVar('--muted'),line:cssVar('--line'),acc:cssVar('--cobalt')};
@@ -2736,7 +2738,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing&&(cl
     if (tw && tw.parentNode) tw.parentNode.removeChild(tw);
     tw = document.createElement('div');
     tw.setAttribute('role', 'status');
-    tw.style.cssText = 'position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147483000;width:min(92vw,420px);max-width:min(92vw,420px);box-sizing:border-box;padding:10px 12px 10px 14px;border-radius:14px;background:rgba(32,32,36,.94);color:#fff;font:14px/1.45 system-ui,-apple-system,sans-serif;display:flex;gap:10px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.25)';
+    tw.style.cssText = 'position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147483000;width:min(92vw,420px);max-width:min(92vw,420px);box-sizing:border-box;padding:10px 12px 10px 14px;border-radius:14px;background:rgba(32,32,36,.94);color:#fff;font:14px/1.45 NotoKR,NotoKRx,AppSym,AppEmoji,system-ui,sans-serif;display:flex;gap:10px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.25)';
     var sp = document.createElement('span'); sp.textContent = msg; sp.style.flex = '1'; tw.appendChild(sp);
     if (btn) {
       var b = document.createElement('button'); b.type = 'button'; b.textContent = btn;
