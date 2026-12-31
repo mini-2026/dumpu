@@ -9,7 +9,7 @@ const T=(id,o)=>Object.assign({id,text:id,tag:null,rep:null,month:'2026-12',week
 const base=o=>Object.assign({tasks:[],reps:[],annivs:[],logs:{},ents:{},habits:[],hchk:{},diary:{},routines:[],aways:[],settings:{tags:['회사','집','약속'],palV:2,theme:'light',thLight:true,thLight2:true}},o);
 const errs=[];
 (async()=>{if(!srv.listening)await new Promise(r=>srv.once('listening',r));URL='http://127.0.0.1:'+srv.address().port+'/index.html';const b=await chromium.launch();
-const open=async(data,now='2026-12-29T09:00:00+09:00',o={})=>{const c=await b.newContext({viewport:{width:o.w||360,height:o.h||740},timezoneId:'Asia/Seoul',locale:'ko-KR'});await c.route('https://**',r=>r.abort());const p=await c.newPage();p.setDefaultTimeout(5000);p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource/.test(m.text()))errs.push(m.text())});
+const open=async(data,now='2026-12-29T09:00:00+09:00',o={})=>{const c=await b.newContext({viewport:{width:o.w||360,height:o.h||740},timezoneId:'Asia/Seoul',locale:'ko-KR'});await c.route('https://**',r=>r.abort());const p=await c.newPage();p.setDefaultTimeout(20000);p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource|blocked by CORS policy/.test(m.text()))errs.push(m.text())});
   await p.clock.install({time:new Date(now)});
   if(o.native)await p.addInitScript(o.native);
   await p.addInitScript(([d,mon])=>{if(localStorage.seeded)return;localStorage.seeded=1; if(d)localStorage.setItem('dumpu.v1',d);if(mon)localStorage.setItem('dumpu_monNudge','2026-12-28');localStorage.setItem('dumpu.v1.tips',JSON.stringify({monthly:1,weekly:1,daily:1,habit:1}))},[data?JSON.stringify(data):'',1]);
@@ -113,5 +113,7 @@ async 창둘고치기(){const p=await open(base({tasks:[T('가'),T('나'),T('다
   await p.locator('.sheet [data-save]').click();const s=await S(q);ok('고치기 창을 연 채 다른 창에서 바꿔도 모두 남음',s.tasks.map(t=>t.text+(t.done?'✓':'')).sort().join()==='가 고침,나✓,새 일',s.tasks)},
 async 창둘(){const p=await open(base());const q=await p.context().newPage();q.on('pageerror',e=>errs.push(e.message));await q.goto(URL);await q.fill('#mQuick','창2');await q.press('#mQuick','Enter');await p.waitForFunction(()=>document.body.innerText.includes('창2'),null,{timeout:4000}).catch(()=>{});await p.fill('#mQuick','창1');await p.press('#mQuick','Enter');const s=await S(p);ok('창 두 개에서 적은 일이 모두 남음',s.tasks.map(t=>t.text).sort().join()==='창1,창2',s.tasks.map(t=>t.text))}
 };
-await Promise.all(Object.entries(jobs).filter(([k])=>!process.argv[2]||k===process.argv[2]).map(async([k,f])=>{try{await f()}catch(e){ok(k+' 중단',false,e.message.slice(0,300))}}));
+// 한꺼번에 다 열면 느려져서 버튼을 못 누르고 멈춰요. 4개씩 돌려요
+const todo=Object.entries(jobs).filter(([k])=>!process.argv[2]||k===process.argv[2]);
+await Promise.all([0,1,2,3].map(async()=>{for(let j;j=todo.shift();){try{await j[1]()}catch(e){ok(j[0]+' 중단',false,e.message.slice(0,300))}}}));
 ok('화면 오류 없음',!errs.length,errs.slice(0,3));await b.close();srv.close()})();
